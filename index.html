@@ -53,6 +53,7 @@ h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:line
 .hr{display:flex;gap:8px;align-items:center}
 .live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);padding:7px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--stroke)}
 .live i{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up);animation:pulse 1.6s infinite}
+.live.stale{color:var(--warn);background:var(--warnbg);border-color:transparent}.live.stale i{background:var(--warn);box-shadow:0 0 10px var(--warn)}
 .rf{width:36px;height:36px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass);color:var(--text);display:grid;place-items:center}
 .rf.spin .ic{animation:spin .8s linear infinite}
 .hero{padding:20px 18px 14px;position:relative;overflow:hidden;border-radius:28px}
@@ -285,8 +286,8 @@ function applyCfg(){const r=document.documentElement;if(cfg.theme==="auto")r.rem
 const seg=(attr,labels,on)=>{const pv=st.pv[attr]??on;return `<div class="seg2 in" style="--n:${labels.length};--i:1"><i class="pl" data-k="${attr}" data-on="${on}" style="transform:translateX(${pv*100}%)"></i>${labels.map((l,i)=>`<button data-${attr}="${i}" class="${i===on?"on":""}">${l}</button>`).join("")}</div>`};
 const sec=(icon,label,txt,i)=>txt?`<div class="sc glass in" style="--i:${i}"><span class="ico">${ic(icon)}</span><div><b>${label}</b>${esc(txt)}</div></div>`:"";
 function skeleton(err){return err?`<div class="empty">${ic("refresh")}<div>${err}</div><button class="lnk press" data-rf="1" style="border:0;margin:16px auto;padding:13px 26px;display:inline-flex">Try again</button></div>`:`<div class="hd"><div><h1>Market</h1><div class="date">Loading...</div></div></div><div class="sk big"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`}
-function header(title){const d=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});const u=st.updated?new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live"><i></i>${u||"..."}</span><button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
+function header(title){const d=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});const am=st.updated?Math.round((Date.now()-new Date(st.updated))/60000):0,stale=am>90,u=st.updated?(stale?"Updated "+ago(am):new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"";
+return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live${stale?" stale":""}"><i></i>${u||"..."}</span><button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
 function dayLabel(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);if(+dd===+t)return "Today";if(+dd===+t-864e5)return "Yesterday";return d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"short"})}
 function newsCard(n,i){const m=age(n),rd=read.has(n.id),sv=!!saved[n.id];
 return `<div class="nc glass press ${n.type}${rd?" rd":""} in" style="--i:${i}" data-news="${n.id}"><button class="bm${sv?" on":""}" data-save="${n.id}" aria-label="Save">${ic("bm")}</button><div class="meta">${m<60?'<span class="new">NEW</span>':!rd?'<i class="ud"></i>':""}<span>${clock(m)}</span><span>\u2022</span><span>${ago(m)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p>${n.mm?`<p class="mm"><b>Market in story:</b> ${esc(n.mm)}</p>`:""}<span class="tag ${n.type}">${n.type==="bull"?"Bullish":"Bearish"}</span> <span class="tag ${n.imp==="High"?"hi":"lo"}">${n.imp} impact</span> <span class="srcl">${esc(n.src)}</span></div>`}
@@ -304,7 +305,7 @@ box.innerHTML=h}
 function render(){
 const v=$("#view");
 const key=[st.tab,st.ct,st.hero,st.tf,st.detail?JSON.stringify(st.detail):""].join("|");
-const changed=key!==lastKey;v.classList.toggle("noanim",!changed);lastKey=key;
+const changed=key!==lastKey&&!st.skip;st.skip=false;v.classList.toggle("noanim",!changed);lastKey=key;
 if(!A.length){v.innerHTML=skeleton(st.err);return}
 if(st.detail){renderDetail();after(changed);return}
 let h="";
@@ -378,13 +379,13 @@ const sh=e.target.closest("[data-share]");if(sh){const x=curDetail();const url=x
 const t=e.target.closest("[data-tf]");if(t){st.tf=+t.dataset.tf;render();return}
 const w=e.target.closest("[data-a]");if(w){st.hero=+w.dataset.a;st.tf=0;window.scrollTo({top:0,behavior:"smooth"});render();return}
 const c=e.target.closest("[data-ct]");if(c){st.ct=+c.dataset.ct;render();return}
-const bk=e.target.closest("[data-back]");if(bk){st.detail=null;render();return}
+const bk=e.target.closest("[data-back]");if(bk){st.detail=null;st.skip=true;render();window.scrollTo(0,st.sy||0);requestAnimationFrame(()=>window.scrollTo(0,st.sy||0));return}
 const rf=e.target.closest("[data-rf]");if(rf){rf.classList.add("spin");load().then(()=>{rf.classList&&rf.classList.remove("spin");toast("Updated")});return}
 const st2=e.target.closest("[data-set]");if(st2){openSettings();return}
 const ra=e.target.closest("[data-readall]");if(ra){news.forEach(n=>read.add(n.id));LS.set("read",[...read].slice(-600));render();toast("All marked as read");return}
 const f=e.target.closest("[data-f]");if(f){st.flt=f.dataset.f;document.querySelectorAll(".fc").forEach(b=>b.classList.toggle("on",b===f));renderList(true);return}
-const n0=e.target.closest("[data-news]");if(n0){st.detail={k:"n",id:n0.dataset.news};window.scrollTo(0,0);render();return}
-const e0=e.target.closest("[data-ev]");if(e0){const q=e0.dataset.ev.split(":");st.detail={k:"e",g:q[0],i:+q[1]};window.scrollTo(0,0);render()}});
+const n0=e.target.closest("[data-news]");if(n0){st.sy=window.scrollY;st.detail={k:"n",id:n0.dataset.news};window.scrollTo(0,0);render();return}
+const e0=e.target.closest("[data-ev]");if(e0){const q=e0.dataset.ev.split(":");st.sy=window.scrollY;st.detail={k:"e",g:q[0],i:+q[1]};window.scrollTo(0,0);render()}});
 $("#view").addEventListener("input",e=>{if(e.target.id==="sq"){st.q=e.target.value;renderList(false)}});
 /* ---------- settings ---------- */
 const OPT=(name,labels,vals)=>`<div class="opts" data-o="${name}">${labels.map((l,i)=>`<button data-v="${vals[i]}" class="${String(cfg[name])===String(vals[i])?"on":""}">${l}</button>`).join("")}</div>`;
