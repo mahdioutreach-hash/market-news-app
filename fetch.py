@@ -24,8 +24,8 @@ ASSETS = [
 ]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_NEW = 30      # ek run mein AI ko zyada se zyada itni nayi khabrein
-KEEP_NEWS = 40    # Firestore mein itni khabrein rakho
-KEEP_DAYS = 3
+KEEP_NEWS = 120   # Firestore mein itni khabrein rakho
+KEEP_DAYS = 7
 
 SYSTEM = """Tumhe bade news sites ki khabrein milengi (har khabar ka asal text ya chhota summary). Sirf wo khabrein chuno jo markets se judi hain (war, interest rates, Fed, CPI, inflation, jobs, GDP, oil, gold, silver, dollar, crypto, stocks, bade companies). Baqi chhod do.
 Ek khabar kai sites par ho to ek item banao aur uske saare ids "ids" mein likho.
@@ -136,16 +136,18 @@ def analyze(items):
 
 FRED = "https://api.stlouisfed.org/fred"
 INDICATORS = [
-    {"name": "US CPI (mehngai)", "rel": 10, "series": "CPIAUCSL", "kind": "yoy", "st": 3,
-     "note": "Mehngai ka sabse bada number. Fed ki rate ka faisla isi par depend karta hai."},
+    {"name": "US CPI (Inflation)", "rel": 10, "series": "CPIAUCSL", "kind": "yoy", "st": 3,
+     "note": "The most watched inflation number. The Fed's rate decisions depend heavily on it."},
     {"name": "US PPI (producer prices)", "rel": 46, "series": "PPIFIS", "kind": "yoy", "st": 2,
-     "note": "Factory/producer level ki mehngai, CPI ka pehla ishara."},
-    {"name": "US Jobs report (Nonfarm Payrolls)", "rel": 50, "series": "PAYEMS", "kind": "jobs", "st": 3,
-     "note": "Mahine mein kitni nayi naukriyan bani aur berozgari ki rate."},
+     "note": "Inflation at the producer level, an early hint for CPI."},
+    {"name": "US Jobs Report (Nonfarm Payrolls)", "rel": 50, "series": "PAYEMS", "kind": "jobs", "st": 3,
+     "note": "New jobs added in the month, plus the unemployment rate."},
     {"name": "US Retail Sales", "rel": 9, "series": "RSAFS", "kind": "mom", "st": 2,
-     "note": "Logon ki kharch karne ki taqat."},
+     "note": "How much consumers are spending."},
+    {"name": "US Jobless Claims (Weekly)", "rel": 180, "series": "ICSA", "kind": "claims", "st": 2,
+     "note": "New unemployment benefit claims filed that week."},
     {"name": "US GDP (growth)", "rel": 53, "series": "A191RL1Q225SBEA", "kind": "level", "st": 2,
-     "note": "Maeeshat kitni barh rahi hai (saalana raftaar)."},
+     "note": "How fast the economy is growing (annualized)."},
 ]
 
 
@@ -176,22 +178,26 @@ def values(ind):
         mom = pct(s[0][1], s[1][1])
         return (f"{pct(s[0][1], s[12][1]):.1f}% ({mon(s[0][0])})",
                 f"{pct(s[1][1], s[13][1]):.1f}% ({mon(s[1][0])})",
-                f"Pichle mahine se: {mom:+.1f}%")
+                f"Vs last month: {mom:+.1f}%")
     if k == "jobs":
         u = obs("UNRATE", 2)
         return (f"{s[0][1] - s[1][1]:+.0f}K ({mon(s[0][0])})",
                 f"{s[1][1] - s[2][1]:+.0f}K ({mon(s[1][0])})",
-                f"Berozgari ki rate: {u[0][1]:.1f}%")
+                f"Unemployment rate: {u[0][1]:.1f}%")
     if k == "mom":
         return (f"{pct(s[0][1], s[1][1]):+.1f}% ({mon(s[0][0])})",
                 f"{pct(s[1][1], s[2][1]):+.1f}% ({mon(s[1][0])})", "")
+    if k == "claims":
+        dm = lambda d: datetime.strptime(d, "%Y-%m-%d").strftime("%d %b")
+        return (f"{s[0][1] / 1000:.0f}K ({dm(s[0][0])})", f"{s[1][1] / 1000:.0f}K ({dm(s[1][0])})", "")
     return f"{s[0][1]:.1f}% ({mon(s[0][0])})", f"{s[1][1]:.1f}% ({mon(s[1][0])})", ""
 
 
 def rel_dates(rid):
+    start = (datetime.now(timezone.utc).date() - timedelta(days=40)).isoformat()
     rows = fred("release/dates", release_id=rid, include_release_dates_with_no_data="true",
-                sort_order="desc", limit=24)["release_dates"]
-    return sorted(r["date"] for r in rows)
+                realtime_start=start, sort_order="asc", limit=120)["release_dates"]
+    return sorted({r["date"] for r in rows})
 
 
 def get_econ():
@@ -205,10 +211,11 @@ def get_econ():
             dates = rel_dates(ind["rel"])
             ev = {"name": ind["name"], "st": ind["st"], "note": ind["note"],
                   "latest": latest, "prev": prev, "extra": extra}
-            nxt = [d for d in dates if d >= today.isoformat()]
+            horizon = (today + timedelta(days=21)).isoformat()
             last = [d for d in dates if d < today.isoformat()]
-            if nxt:
-                events.append({**ev, "date": nxt[0]})
+            for d in dates:
+                if today.isoformat() <= d <= horizon:
+                    events.append({**ev, "date": d})
             if last and (today - date.fromisoformat(last[-1])).days <= 35:
                 past.append({**ev, "date": last[-1]})
         except Exception as e:
@@ -254,7 +261,7 @@ def main():
             print(f"  {src}: {sum(1 for i in grp if i.get('text'))} of {len(grp)} poora article mila")
         try:
             news = analyze(new_items) + news
-            seen = (seen + [i["link"] for i in new_items])[-500:]
+            seen = (seen + [i["link"] for i in new_items])[-800:]
         except Exception as e:
             print("gemini fail", e)
 

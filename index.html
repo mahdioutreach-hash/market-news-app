@@ -180,34 +180,80 @@ nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,
 body.talk .mouth{animation:talk .22s infinite alternate}
 .tipb{position:fixed;right:88px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(230px,calc(100vw - 112px));background:var(--text);color:var(--bg);border-radius:18px 18px 4px 18px;padding:11px 15px;font-size:13px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transform:scale(.85);transform-origin:right bottom;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1.3);cursor:pointer}
 .tipb.show{opacity:1;transform:none;pointer-events:auto}
+
+@keyframes grow{from{width:0}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}12%,88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-14px)}}
+.mood{padding:16px 16px 14px;margin-bottom:12px;border-radius:24px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}.mh b{font-size:15px}.mh span{font-size:12px;color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--downbg);overflow:hidden}
+.bar .bu{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,var(--b3),var(--up));animation:grow 1.1s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 14px var(--up)}
+.ml{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-top:9px}
+.mf{font-size:11.5px;color:var(--muted);margin-top:11px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mf a{color:var(--b1);font-weight:800;cursor:pointer;white-space:nowrap}
+.srch{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-radius:16px;margin-bottom:10px;color:var(--muted)}
+.srch input{flex:1;min-width:0;border:0;background:none;color:var(--text);font-size:15px;outline:none}
+.fl{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}
+.fc{flex:0 0 auto;border:1px solid var(--stroke);background:var(--glass);color:var(--text);border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s}
+.fc.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(100,95,255,.4)}
+.grp span{margin-left:auto;font-weight:700;letter-spacing:0;text-transform:none}
+.nc{padding-right:52px}
+.nc p{font-size:calc(14px*var(--fs,1))}
+.bm{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--soft);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.bm.on,.bk.on{color:var(--b1)}.bm.on .ic,.bk.on .ic{fill:currentColor}
+.ud{width:8px;height:8px;border-radius:50%;background:var(--b1);box-shadow:0 0 8px var(--b1);display:inline-block}
+.nc.rd h3{opacity:.72}
+.tt2{font-size:16px;font-weight:800;color:var(--text)}.sp1{flex:1}
+.gc p{font-size:calc(15px*var(--fs,1))}.gc .lead{font-size:calc(16.5px*var(--fs,1))}.sc div{font-size:calc(14.5px*var(--fs,1))}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;z-index:90;transform:translate(-50%,0);padding:12px 20px;border-radius:99px;background:var(--text);color:var(--bg);font-size:13.5px;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{animation:toast 2.6s ease forwards}
+.stt{padding:2px 18px 30px;overflow-y:auto;flex:1;position:relative}
+.sg{margin-bottom:18px}
+.sg h4{margin:0 0 8px 4px;font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted)}
+.srow{padding:14px 16px;border-radius:20px;margin-bottom:10px}
+.srow b{display:block;font-size:15px;margin-bottom:2px}.srow small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:10px;line-height:1.4}
+.opts{display:flex;background:var(--soft);border-radius:14px;padding:3px;gap:3px}
+.opts button{flex:1;border:0;background:none;color:var(--muted);padding:9px 4px;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s}
+.opts button.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;box-shadow:0 6px 14px rgba(100,95,255,.4)}
+.krow{display:flex;gap:8px}.krow input{flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--stroke);background:var(--bg);color:var(--text);outline:none;font-size:14px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));cursor:pointer}.btn.g{background:var(--soft);color:var(--text)}
+.b.a.f{white-space:normal}.b.a ul{margin:6px 0;padding-left:18px}.b.a li{margin:3px 0}
+.acts{display:flex;gap:6px;margin-top:8px}.acts button{border:0;background:var(--soft);color:var(--muted);border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center}.acts .ic{width:13px;height:13px}
+.shh .x{display:grid;place-items:center}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="bg"><i></i><i></i><i></i></div>
-<div class="app"><div id="view"></div><div class="note">Ye sirf andaza hai, guarantee nahi.</div></div>
+<div class="app"><div id="view"></div><div class="note">Estimates only, not financial advice.</div></div>
 <nav id="nav"><div class="dock"><i class="ind" id="ind"></i>
 <button data-t="mkt" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg>Market</button>
-<button data-t="news"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Khabrein</button>
+<button data-t="news"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>News</button>
 <button data-t="cal"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Data</button>
 </div></nav>
 <div class="tipb" id="tip"></div>
 <button class="fab" id="fab" aria-label="AI assistant"><span id="botSlot"></span></button>
+<div class="toast" id="toast"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet"><div class="sh">
 <div class="grab"></div>
-<div class="shh"><div class="mini" id="miniBot"></div><h3 id="shT"></h3><button class="x" id="shX">&#10005;</button></div>
+<div class="shh"><div class="mini" id="miniBot"></div><h3 id="shT"></h3><button class="x" id="clr" aria-label="Clear chat"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button class="x" id="shX">&#10005;</button></div>
 <div class="msgs" id="msgs"></div>
 <div class="chips" id="chips"></div>
-<div class="inp"><input id="q" placeholder="Yahan sawal likho..." autocomplete="off"><button class="send" id="go">&#10148;</button></div>
+<div class="inp"><input id="q" placeholder="Ask anything..." autocomplete="off"><button class="send" id="go">&#10148;</button></div>
 </div></div>
+<div class="sheet" id="sheet2"><div class="sh"><div class="grab"></div><div class="shh"><h3>Settings</h3><button class="x" id="set2X">&#10005;</button></div><div class="stt" id="setBody"></div></div></div>
 <script>
 "use strict";
 const FS="https://firestore.googleapis.com/v1/projects/market-news-4b872/databases/(default)/documents/public/latest";
+const GM="gemini-3.5-flash-lite";
 const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cfg=Object.assign({theme:"auto",size:1,notif:"off",lang:"ur"},LS.get("cfg",{}));
+const saveCfg=()=>LS.set("cfg",cfg);
+let read=new Set(LS.get("read",[])),saved=LS.get("saved",{});
 let A=[],news=[],cal={today:[],week:[],next:[]};
 const TF=["1W","1M"];
-const st={tab:"mkt",ct:1,hero:0,tf:0,chat:null,busy:false,detail:null,pv:{},updated:null,rate:"",err:null,cv:[],cp:[]};
+const st={tab:"mkt",ct:1,hero:0,tf:0,chat:null,busy:false,detail:null,pv:{},updated:null,rate:"",err:null,cv:[],cp:[],flt:"all",q:""};
 let lastKey="",tipTimer;
 const GR=[["#4c6fff","#7a5cff"],["#13c4e0","#3b82f6"],["#f5b301","#ff8a00"],["#9aa5b8","#6b7488"],["#ff7a45","#f0481f"],["#19c37d","#0b9b63"],["#f7931a","#ffb347"]];
 const ICO={
@@ -217,7 +263,11 @@ branch:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="1
 back:'<path d="M15 5l-7 7 7 7"/>',trend:'<path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/>',
 news:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
 cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-arrowr:'<path d="M5 12h14M13 6l6 6-6 6"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'};
+arrowr:'<path d="M5 12h14M13 6l6 6-6 6"/>',refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',bm:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/>',
+sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24">${ICO[n]}</svg>`;
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function series(seed,up,n){const r=rng(seed),x=[];let v=50;for(let i=0;i<n;i++){v+=(r()-.5)*7+(up?.9:-.9);x.push(v)}return x}
@@ -225,14 +275,32 @@ function pts(x,w,h){const mn=Math.min(...x),mx=Math.max(...x);return x.map((v,i)
 function pth(P,close,w,h){const d=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");return close?d+` L${w} ${h} L0 ${h} Z`:d}
 const fmt=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const clock=m=>new Date(Date.now()-m*60000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-const ago=m=>m<60?m+" min pehle":Math.floor(m/60)+" ghante pehle";
+const age=n=>Math.max(0,Math.round((Date.now()-new Date(n.ts))/60000));
+const ago=m=>m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" h ago":Math.floor(m/1440)+" d ago";
 const heroChg=a=>{const abs=a.v-a.v/(1+a.c/100);return (a.c>=0?"\u25B2 ":"\u25BC ")+fmt(Math.abs(abs))+" ("+(a.c>=0?"+":"")+a.c.toFixed(2)+"%)"};
 const imp=n=>`<span class="imp">${[1,2,3].map(i=>`<i class="${i<=n?"f":""}"></i>`).join("")}</span>`;
+const esc=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("show");void t.offsetWidth;t.classList.add("show")}
+function applyCfg(){const r=document.documentElement;if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);r.style.setProperty("--fs",[.92,1,1.12][cfg.size]||1)}
 const seg=(attr,labels,on)=>{const pv=st.pv[attr]??on;return `<div class="seg2 in" style="--n:${labels.length};--i:1"><i class="pl" data-k="${attr}" data-on="${on}" style="transform:translateX(${pv*100}%)"></i>${labels.map((l,i)=>`<button data-${attr}="${i}" class="${i===on?"on":""}">${l}</button>`).join("")}</div>`};
-const sec=(icon,label,txt,i)=>txt?`<div class="sc glass in" style="--i:${i}"><span class="ico">${ic(icon)}</span><div><b>${label}</b>${txt}</div></div>`:"";
-function skeleton(err){return err?`<div class="empty">${ic("refresh")}<div>${err}</div><button class="lnk press" data-rf="1" style="border:0;margin:16px auto;padding:13px 26px;display:inline-flex">Dobara try karo</button></div>`:`<div class="hd"><div><h1>Market</h1><div class="date">Load ho raha hai...</div></div></div><div class="sk big"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`}
+const sec=(icon,label,txt,i)=>txt?`<div class="sc glass in" style="--i:${i}"><span class="ico">${ic(icon)}</span><div><b>${label}</b>${esc(txt)}</div></div>`:"";
+function skeleton(err){return err?`<div class="empty">${ic("refresh")}<div>${err}</div><button class="lnk press" data-rf="1" style="border:0;margin:16px auto;padding:13px 26px;display:inline-flex">Try again</button></div>`:`<div class="hd"><div><h1>Market</h1><div class="date">Loading...</div></div></div><div class="sk big"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`}
 function header(title){const d=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});const u=st.updated?new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live"><i></i>${u||"..."}</span><button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button></div></div>`}
+return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live"><i></i>${u||"..."}</span><button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
+function dayLabel(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);if(+dd===+t)return "Today";if(+dd===+t-864e5)return "Yesterday";return d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"short"})}
+function newsCard(n,i){const m=age(n),rd=read.has(n.id),sv=!!saved[n.id];
+return `<div class="nc glass press ${n.type}${rd?" rd":""} in" style="--i:${i}" data-news="${n.id}"><button class="bm${sv?" on":""}" data-save="${n.id}" aria-label="Save">${ic("bm")}</button><div class="meta">${m<60?'<span class="new">NEW</span>':!rd?'<i class="ud"></i>':""}<span>${clock(m)}</span><span>\u2022</span><span>${ago(m)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p>${n.mm?`<p class="mm"><b>Market in story:</b> ${esc(n.mm)}</p>`:""}<span class="tag ${n.type}">${n.type==="bull"?"Bullish":"Bearish"}</span> <span class="tag ${n.imp==="High"?"hi":"lo"}">${n.imp} impact</span> <span class="srcl">${esc(n.src)}</span></div>`}
+function renderList(anim){
+const box=$("#nl");if(!box)return;box.classList.toggle("noanim",!anim);
+let src=st.flt==="saved"?Object.values(saved).map(n=>({...n,m:age(n)})):news.slice();
+const q=st.q.trim().toLowerCase();
+src=src.filter(n=>(st.flt==="bull"?n.type==="bull":st.flt==="bear"?n.type==="bear":st.flt==="high"?n.imp==="High":true)&&(!q||(n.t+" "+n.s+" "+n.src).toLowerCase().includes(q)));
+src.sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+if(!src.length){box.innerHTML=`<div class="empty">${ic(st.flt==="saved"?"bm":"news")}<div>${st.flt==="saved"?"No saved stories yet. Tap the bookmark on any story.":q?"No stories match your search.":"No stories yet."}</div></div>`;return}
+let h="",k=0,cur="";
+src.forEach(n=>{const l=dayLabel(n.ts);if(l!==cur){cur=l;const c=src.filter(x=>dayLabel(x.ts)===l).length;h+=`<div class="grp in" style="--i:${Math.min(k++,8)}">${l==="Today"&&st.flt==="all"&&!q?"<i></i>":""}${l}<span>${c} ${c===1?"story":"stories"}</span></div>`}
+h+=newsCard(n,Math.min(k++,8))});
+box.innerHTML=h}
 function render(){
 const v=$("#view");
 const key=[st.tab,st.ct,st.hero,st.tf,st.detail?JSON.stringify(st.detail):""].join("|");
@@ -245,28 +313,29 @@ const a=A[st.hero]||A[0],up=a.c>=0,cls=up?"up":"down";
 const vals=(a.spark&&a.spark.length>1)?a.spark.slice(-(st.tf===0?7:30)):series(5,up,30);
 const P=pts(vals,300,120),last=P[P.length-1];st.cv=vals;st.cp=P;
 h+=header("Market");
-h+=`<div class="hero glass ${cls} in" style="--i:1"><div class="hn"><span>${a.n}</span><em>${a.s}</em></div><div class="hp num" id="hp">${fmt(a.v)}</div><span class="chg ${cls} num">${heroChg(a)}</span><span class="aaj">Aaj</span>
+h+=`<div class="hero glass ${cls} in" style="--i:1"><div class="hn"><span>${a.n}</span><em>${a.s}</em></div><div class="hp num" id="hp">${fmt(a.v)}</div><span class="chg ${cls} num">${heroChg(a)}</span><span class="aaj">Today</span>
 <div class="cw ${cls}" id="cw" style="color:var(--${cls})"><svg class="chart" viewBox="0 0 300 120" preserveAspectRatio="none"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><line class="gl" x1="0" y1="30" x2="300" y2="30"/><line class="gl" x1="0" y1="60" x2="300" y2="60"/><line class="gl" x1="0" y1="90" x2="300" y2="90"/><path class="ar" d="${pth(P,true,300,120)}" fill="url(#g1)"/><path class="ln" pathLength="1" d="${pth(P,false)}"/></svg><span class="vl" id="vl"></span><span class="pdot" style="top:${last[1]/120*100}%"></span><div class="tt num" id="tt"></div></div>
 ${seg("tf",TF,st.tf)}</div>`;
 h+=`<div class="sec in" style="--i:2">Watchlist<small>${A.length} assets</small></div>`;
 A.forEach((x,i)=>{const u=x.c>=0,g=GR[i%GR.length],sp=(x.spark&&x.spark.length>1)?x.spark:series(i,u,24);
 h+=`<div class="wr glass press in${i===st.hero?" sel":""}" style="--i:${i+3}" data-a="${i}"><div class="av" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${x.s}</div><div><b>${x.n}</b><small>${x.s}</small></div><svg class="sp ${u?"up":"down"}" viewBox="0 0 80 28" preserveAspectRatio="none" style="--i:${i}"><path pathLength="1" d="${pth(pts(sp,80,28))}"/></svg><div class="r num"><b>${fmt(x.v)}</b><span class="chg sm ${u?"up":"down"}">${u?"+":""}${x.c.toFixed(2)}%</span></div></div>`});
 }else if(st.tab==="news"){
-h+=header("Khabrein");
-const g=[["Abhi aayi",0,60],["Kuch ghante pehle",60,360],["Pehle ki",360,9999]];let k=2;
-g.forEach(gr=>{const it=news.filter(n=>n.m>=gr[1]&&n.m<gr[2]);if(!it.length)return;
-h+=`<div class="grp in" style="--i:${k++}">${gr[1]===0?"<i></i>":""}${gr[0]}</div>`;
-it.forEach(n=>{h+=`<div class="nc glass press ${n.type} in" style="--i:${k++}" data-news="${n.id}"><div class="meta">${n.m<60?'<span class="new">NEW</span>':""}<span>${clock(n.m)}</span><span>\u2022</span><span>${ago(n.m)}</span></div><h3>${n.t}</h3><p>${n.s}</p>${n.mm?`<p class="mm"><b>Khabar mein market:</b> ${n.mm}</p>`:""}<span class="tag ${n.type}">${n.type==="bull"?"Bullish":"Bearish"}</span> <span class="tag ${n.imp==="Bohot Important"?"hi":"lo"}">${n.imp}</span> <span class="srcl">${n.src}</span></div>`})});
-if(!news.length)h+=`<div class="empty">${ic("news")}<div>Abhi koi khabar nahi</div></div>`;
+h+=header("News");
+const day=news.filter(n=>n.m<1440),b=day.filter(n=>n.type==="bull").length,r=day.length-b,pct=day.length?Math.round(b/day.length*100):50;
+const unread=news.filter(n=>!read.has(n.id)).length;
+h+=`<div class="mood glass in" style="--i:1"><div class="mh"><b>Market sentiment</b><span>Last 24h \u2022 ${day.length} stories</span></div><div class="bar"><i class="bu" style="--w:${pct}%"></i></div><div class="ml num"><span class="up">${b} Bullish</span><span class="down">${r} Bearish</span></div><div class="mf"><span>New stories are fetched about every 30 min \u2022 last 7 days kept</span><a data-readall="1">${unread?`Mark ${unread} read`:"All read"}</a></div></div>`;
+h+=`<div class="srch glass in" style="--i:2">${ic("search")}<input id="sq" placeholder="Search news..." value="${esc(st.q)}" autocomplete="off"></div>`;
+const nsv=Object.keys(saved).length;
+h+=`<div class="fl in" style="--i:3" id="fl">${[["all","All"],["bull","Bullish"],["bear","Bearish"],["high","High impact"],["saved","Saved ("+nsv+")"]].map(f=>`<button class="fc${st.flt===f[0]?" on":""}" data-f="${f[0]}">${f[1]}</button>`).join("")}</div><div id="nl"></div>`;
 }else{
 h+=header("Data");
 const keys=["today","week","next"],items=cal[keys[st.ct]];
-h+=st.rate?`<div class="rt in" style="--i:1"><small>Fed ki maujooda rate</small><b class="num">${st.rate}</b></div>`:"";
-h+=seg("ct",["Aaj","Is hafte","Agle hafte"],st.ct);
-h+=items.map((e,i)=>`<div class="ec glass press in" style="--i:${i+2}" data-ev="${keys[st.ct]}:${i}"><div class="dt"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString([],{month:"short"})}</span></div><div class="bd"><div class="tp"><span>${e.time}</span>${imp(e.st)}</div><h3>${e.n}</h3><p>${e.note}</p><div class="nm num"><div>Taza<b>${e.f}</b></div><div>Pehle<b>${e.p}</b></div></div></div></div>`).join("");
-if(!items.length)h+=`<div class="empty">${ic("cal")}<div>Is waqt koi data nahi</div></div>`;
+h+=st.rate?`<div class="rt in" style="--i:1"><small>Current Fed funds rate</small><b class="num">${st.rate}</b></div>`:"";
+h+=seg("ct",["Today","This week","Next week"],st.ct);
+h+=items.map((e,i)=>`<div class="ec glass press in" style="--i:${i+2}" data-ev="${keys[st.ct]}:${i}"><div class="dt"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString([],{month:"short"})}</span></div><div class="bd"><div class="tp"><span>${e.time}</span>${imp(e.st)}</div><h3>${e.n}</h3><p>${e.note}</p><div class="nm num"><div>Latest<b>${e.f}</b></div><div>Previous<b>${e.p}</b></div></div></div></div>`).join("");
+if(!items.length)h+=`<div class="empty">${ic("cal")}<div>No data releases in this period</div></div>`;
 }
-v.innerHTML=h;after(changed);
+v.innerHTML=h;if(st.tab==="news")renderList(changed);after(changed);
 }
 function after(changed){
 document.querySelectorAll(".pl").forEach(el=>{const k=el.dataset.k,on=+el.dataset.on;requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translateX(${on*100}%)`}));st.pv[k]=on});
@@ -279,54 +348,101 @@ cw.classList.add("on");vl.style.left=(st.cp[i][0]/300*100)+"%";tt.style.left=Mat
 cw.addEventListener("pointermove",mv);cw.addEventListener("pointerdown",mv);
 ["pointerleave","pointerup","pointercancel"].forEach(n=>cw.addEventListener(n,()=>cw.classList.remove("on")))}
 function setNav(){const i=["mkt","news","cal"].indexOf(st.tab);$("#ind").style.transform=`translateX(${i*100}%)`;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===st.tab))}
-function curDetail(){const d=st.detail;return d.k==="n"?news.find(x=>x.id===d.id):cal[d.g][d.i]}
+function curDetail(){const d=st.detail;if(d.k==="n"){const x=news.find(x=>x.id===d.id)||saved[d.id];return x?{...x,m:age(x)}:null}return cal[d.g]&&cal[d.g][d.i]}
 function renderDetail(){
 const d=st.detail,x=curDetail(),v=$("#view");let h="";
 if(!x){st.detail=null;render();return}
 if(d.k==="n"){
-h=`<div class="dtop in"><button class="bk press" data-back="1">${ic("back")}</button><span>Khabrein</span></div>
-<article class="dh glass ${x.type} in" style="--i:1"><div class="tags"><span class="tag ${x.type}">${x.type==="bull"?"Bullish":"Bearish"}</span><span class="tag ${x.imp==="Bohot Important"?"hi":"lo"}">${x.imp}</span></div><h2>${x.t}</h2>${x.orig?`<div class="orig">${x.orig}</div>`:""}<div class="meta2">${x.src} \u2022 ${clock(x.m)} \u2022 ${ago(x.m)}</div></article>
-<div class="gc glass in" style="--i:2"><p class="lead">${x.s}</p>${(x.long||"").split("\n").filter(Boolean).map(p=>`<p>${p}</p>`).join("")}</div>
-${x.mm?sec("trend","Khabar mein market ka move",x.mm,3):""}${sec("bolt","Impact (andaza)",x.impact,4)}${sec("smile","Market mood",x.mood,5)}${sec("eye","Sabki nazar",x.focus,6)}${sec("branch","Scenario (andaza)",x.sc,7)}${sec("news","Sources",x.src,8)}
-${x.link?`<a class="lnk press in" style="--i:9" href="${x.link}" target="_blank" rel="noopener">Asal khabar kholo ${ic("arrowr")}</a>`:""}
-<div class="hint in" style="--i:10">Kuch samajh nahi aaya? Robot par tap karo aur is khabar ke baare mein pucho.</div>`;
+read.add(x.id);LS.set("read",[...read].slice(-600));
+h=`<div class="dtop in"><button class="bk press" data-back="1">${ic("back")}</button><span class="tt2">News</span><span class="sp1"></span><button class="bk press${saved[x.id]?" on":""}" data-save="${x.id}" aria-label="Save">${ic("bm")}</button><button class="bk press" data-share="1" aria-label="Share">${ic("share")}</button></div>
+<article class="dh glass ${x.type} in" style="--i:1"><div class="tags"><span class="tag ${x.type}">${x.type==="bull"?"Bullish":"Bearish"}</span><span class="tag ${x.imp==="High"?"hi":"lo"}">${x.imp} impact</span></div><h2>${esc(x.t)}</h2>${x.orig?`<div class="orig">${esc(x.orig)}</div>`:""}<div class="meta2">${esc(x.src)} \u2022 ${clock(x.m)} \u2022 ${ago(x.m)}</div></article>
+<div class="gc glass in" style="--i:2"><p class="lead">${esc(x.s)}</p>${(x.long||"").split("\n").filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+${x.mm?sec("trend","Market move mentioned in story",x.mm,3):""}${sec("bolt","Impact (estimate)",x.impact,4)}${sec("smile","Market mood",x.mood,5)}${sec("eye","In focus",x.focus,6)}${sec("branch","Scenario (estimate)",x.sc,7)}${sec("news","Sources",x.src,8)}
+${x.link?`<a class="lnk press in" style="--i:9" href="${x.link}" target="_blank" rel="noopener">Read full story ${ic("arrowr")}</a>`:""}
+<div class="hint in" style="--i:10">Need help understanding this? Tap the robot and ask.</div>`;
 }else{
-h=`<div class="dtop in"><button class="bk press" data-back="1">${ic("back")}</button><span>Data</span></div>
-<article class="dh glass in" style="--i:1"><div class="tags"><span class="tag lo">${x.time} \u2022 ${x.t2}</span>${imp(x.st)}</div><h2>${x.n}</h2><div class="meta2">${x.note}</div><div class="nm num" style="margin-top:16px"><div>Taza<b>${x.f}</b></div><div>Pehle<b>${x.p}</b></div><div>Release<b>${x.a}</b></div></div></article>
-${sec("branch","Scenario (andaza)","Naya number pichle ya umeed se zyada aaye to dollar mazboot ho sakta hai aur gold/stocks par dabao aa sakta hai. Kam aaye to aksar ulta hota hai.",2)}
-<div class="hint in" style="--i:3">Kuch samajh nahi aaya? Robot par tap karo aur is data ke baare mein pucho.</div>`;
+h=`<div class="dtop in"><button class="bk press" data-back="1">${ic("back")}</button><span class="tt2">Data</span></div>
+<article class="dh glass in" style="--i:1"><div class="tags"><span class="tag lo">${x.time} \u2022 ${x.t2}</span>${imp(x.st)}</div><h2>${x.n}</h2><div class="meta2">${x.note}</div><div class="nm num" style="margin-top:16px"><div>Latest<b>${x.f}</b></div><div>Previous<b>${x.p}</b></div><div>Release<b>${x.a}</b></div></div></article>
+${sec("branch","Scenario (estimate)","If the new number comes in above expectations, the dollar may strengthen and gold/stocks may come under pressure. Below expectations often does the opposite.",2)}
+<div class="hint in" style="--i:3">Need help understanding this? Tap the robot and ask.</div>`;
 }
 v.innerHTML=h}
 /* ---------- events ---------- */
 document.addEventListener("pointerdown",e=>{const t=e.target.closest(".press");if(!t)return;const r=t.getBoundingClientRect(),s=document.createElement("span");s.className="rp";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";t.appendChild(s);setTimeout(()=>s.remove(),700)});
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.detail=null;st.tab=b.dataset.t;window.scrollTo(0,0);render()});
+function toggleSave(id,btn){const x=news.find(n=>n.id===id)||saved[id];if(!x)return;if(saved[id]){delete saved[id];toast("Removed from saved")}else{saved[id]={...x};toast("Saved")}LS.set("saved",saved);
+document.querySelectorAll(`[data-save="${id}"]`).forEach(b=>b.classList.toggle("on",!!saved[id]));const f=document.querySelector('[data-f="saved"]');if(f)f.textContent="Saved ("+Object.keys(saved).length+")";if(st.flt==="saved"&&st.tab==="news"&&!st.detail)renderList(false)}
 $("#view").addEventListener("click",e=>{
+const sv=e.target.closest("[data-save]");if(sv){e.stopPropagation();toggleSave(sv.dataset.save);return}
+const sh=e.target.closest("[data-share]");if(sh){const x=curDetail();const url=x.link||location.href;if(navigator.share)navigator.share({title:x.t,text:x.t,url}).catch(()=>{});else{try{navigator.clipboard.writeText(x.t+"\n"+url);toast("Link copied")}catch(err){toast("Sharing not supported")}}return}
 const t=e.target.closest("[data-tf]");if(t){st.tf=+t.dataset.tf;render();return}
 const w=e.target.closest("[data-a]");if(w){st.hero=+w.dataset.a;st.tf=0;window.scrollTo({top:0,behavior:"smooth"});render();return}
 const c=e.target.closest("[data-ct]");if(c){st.ct=+c.dataset.ct;render();return}
 const bk=e.target.closest("[data-back]");if(bk){st.detail=null;render();return}
-const rf=e.target.closest("[data-rf]");if(rf){rf.classList.add("spin");load().then(()=>rf.classList&&rf.classList.remove("spin"));return}
+const rf=e.target.closest("[data-rf]");if(rf){rf.classList.add("spin");load().then(()=>{rf.classList&&rf.classList.remove("spin");toast("Updated")});return}
+const st2=e.target.closest("[data-set]");if(st2){openSettings();return}
+const ra=e.target.closest("[data-readall]");if(ra){news.forEach(n=>read.add(n.id));LS.set("read",[...read].slice(-600));render();toast("All marked as read");return}
+const f=e.target.closest("[data-f]");if(f){st.flt=f.dataset.f;document.querySelectorAll(".fc").forEach(b=>b.classList.toggle("on",b===f));renderList(true);return}
 const n0=e.target.closest("[data-news]");if(n0){st.detail={k:"n",id:n0.dataset.news};window.scrollTo(0,0);render();return}
 const e0=e.target.closest("[data-ev]");if(e0){const q=e0.dataset.ev.split(":");st.detail={k:"e",g:q[0],i:+q[1]};window.scrollTo(0,0);render()}});
+$("#view").addEventListener("input",e=>{if(e.target.id==="sq"){st.q=e.target.value;renderList(false)}});
+/* ---------- settings ---------- */
+const OPT=(name,labels,vals)=>`<div class="opts" data-o="${name}">${labels.map((l,i)=>`<button data-v="${vals[i]}" class="${String(cfg[name])===String(vals[i])?"on":""}">${l}</button>`).join("")}</div>`;
+function hasKey(){try{return !!localStorage.getItem("gk")}catch(e){return false}}
+function settingsHtml(){return `
+<div class="sg"><h4>Appearance</h4>
+<div class="srow glass"><b>Theme</b><small>Auto follows your phone or computer setting.</small>${OPT("theme",["Auto","Light","Dark"],["auto","light","dark"])}</div>
+<div class="srow glass"><b>Text size</b><small>Changes the size of news text.</small>${OPT("size",["Small","Medium","Large"],[0,1,2])}</div></div>
+<div class="sg"><h4>Notifications</h4>
+<div class="srow glass"><b>New story alerts</b><small>Alerts appear while the app is open or running in the background. Fully-closed push alerts will come with the Android app.</small>${OPT("notif",["Off","All news","High impact"],["off","all","high"])}</div></div>
+<div class="sg"><h4>AI assistant</h4>
+<div class="srow glass"><b>Reply language</b><small>Language the AI uses to answer you.</small>${OPT("lang",["Roman Urdu","English"],["ur","en"])}</div>
+<div class="srow glass"><b>Gemini API key</b><small>Status: ${hasKey()?"saved on this device":"not set"}. The key stays in this browser only and is never uploaded.</small><div class="krow"><input id="gkset" type="password" placeholder="${hasKey()?"Paste a new key to replace":"Paste your key (AIza...)"}"><button class="btn" id="gksv">Save</button></div>${hasKey()?'<div style="margin-top:8px"><button class="btn g" id="gkrm">Remove key</button></div>':""}</div>
+<div class="srow glass"><b>AI model</b><small>Google Gemini 3.5 Flash-Lite (free tier via Google AI Studio). Used by this app for chat and by the server for news analysis.</small></div></div>
+<div class="sg"><h4>Data</h4>
+<div class="srow glass"><b>How updates work</b><small>The server collects news, prices and economic data about every 30 minutes. This app checks for fresh data every 5 minutes. Stories older than 7 days are deleted automatically.</small></div>
+<div class="srow glass"><b>Reset</b><small>Clears read marks and saved stories on this device.</small><button class="btn g" id="rsd">Clear read history &amp; saved</button></div></div>`}
+function openSettings(){$("#setBody").innerHTML=settingsHtml();$("#scrim").classList.add("open","s2");$("#sheet2").classList.add("open");document.body.style.overflow="hidden"}
+function closeSettings(){$("#scrim").classList.remove("open","s2");$("#sheet2").classList.remove("open");document.body.style.overflow=""}
+$("#set2X").onclick=closeSettings;
+async function setNotif(v){
+if(v==="off"){cfg.notif="off";return}
+if(!("Notification" in window)){toast("Notifications are not supported in this browser");cfg.notif="off";return}
+let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();
+if(p!=="granted"){toast("Notifications are blocked in browser settings");cfg.notif="off";return}
+cfg.notif=v;regSW();toast("Notifications on")}
+$("#setBody").addEventListener("click",async e=>{
+const b=e.target.closest(".opts button");
+if(b){const k=b.parentElement.dataset.o,raw=b.dataset.v;if(k==="notif")await setNotif(raw);else cfg[k]=(k==="size")?+raw:raw;saveCfg();applyCfg();$("#setBody").innerHTML=settingsHtml();if(k==="size"||k==="theme")render();return}
+if(e.target.id==="gksv"){const v=$("#gkset").value.trim();if(v){try{localStorage.setItem("gk",v);toast("Key saved")}catch(err){toast("Could not save key")}$("#setBody").innerHTML=settingsHtml()}return}
+if(e.target.id==="gkrm"){try{localStorage.removeItem("gk")}catch(err){}toast("Key removed");$("#setBody").innerHTML=settingsHtml();return}
+if(e.target.id==="rsd"){read=new Set();saved={};LS.set("read",[]);LS.set("saved",{});toast("Cleared");render()}});
+/* ---------- notifications ---------- */
+function regSW(){if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
+async function pushNote(n){const o={body:n.s,tag:n.id,data:{id:n.id}};try{const reg=("serviceWorker" in navigator)&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(n.t,o);else new Notification(n.t,o)}catch(e){}}
+function notify(fresh){if(cfg.notif==="off"||!("Notification" in window)||Notification.permission!=="granted")return;
+fresh.filter(n=>cfg.notif==="all"||n.imp==="High").slice(0,3).forEach(pushNote)}
 /* ---------- AI chat ---------- */
-function allCtx(){return "KHABREN:\n"+news.map(n=>"- "+n.t+": "+n.s+" ("+n.impact+")").join("\n")+"\nDATA IS HAFTE:\n"+cal.week.map(e=>"- "+e.n+" "+e.time+" taza "+e.f+" pehle "+e.p).join("\n")+"\nPRICES:\n"+A.map(a=>"- "+a.n+" "+fmt(a.v)+" ("+a.c+"%)").join("\n")}
+function allCtx(){return "NEWS:\n"+news.slice(0,25).map(n=>"- "+n.t+": "+n.s+" ("+n.impact+")").join("\n")+"\nECONOMIC DATA THIS WEEK:\n"+cal.week.map(e=>"- "+e.n+" "+e.time+" latest "+e.f+" previous "+e.p).join("\n")+"\nPRICES:\n"+A.map(a=>"- "+a.n+" "+fmt(a.v)+" ("+a.c+"%)").join("\n")}
 function openSheet(title,html,ctx,chips){st.chat={ctx:ctx,msgs:[]};$("#shT").textContent=title;$("#msgs").innerHTML=html;
 $("#chips").innerHTML=chips.map(x=>`<button class="chip press">${x}</button>`).join("");
 $("#scrim").classList.add("open");$("#sheet").classList.add("open");document.body.style.overflow="hidden"}
 function closeSheet(){$("#scrim").classList.remove("open");$("#sheet").classList.remove("open");document.body.style.overflow=""}
-$("#scrim").onclick=closeSheet;$("#shX").onclick=closeSheet;
+$("#scrim").onclick=()=>{closeSheet();closeSettings()};$("#shX").onclick=closeSheet;
+$("#clr").onclick=()=>{if(st.chat){st.chat.msgs=[];const p=pageInfo();$("#msgs").innerHTML=welcome(p.name)}};
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)ask(c.textContent)});
 $("#go").onclick=()=>{const i=$("#q");if(i.value.trim()){ask(i.value.trim());i.value=""}};
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+$("#msgs").addEventListener("click",e=>{const c=e.target.closest("[data-copy]");if(c){try{navigator.clipboard.writeText(c.closest(".b").dataset.raw);toast("Copied")}catch(err){}}});
 function bubble(c,t){const m=$("#msgs"),d=document.createElement("div");d.className="b "+c;if(t)d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
 const setBot=on=>document.body.classList.toggle("talk",on);
 function typeOut(el,text){return new Promise(res=>{const w=text.split(/(\s+)/);let i=0;el.textContent="";setBot(true);const m=$("#msgs");
-const t=setInterval(()=>{el.textContent+=w.slice(i,i+4).join("");i+=4;m.scrollTop=m.scrollHeight;if(i>=w.length){clearInterval(t);setBot(false);res()}},45)})}
-const GM="gemini-3.5-flash-lite";
+const t=setInterval(()=>{el.textContent+=w.slice(i,i+4).join("");i+=4;m.scrollTop=m.scrollHeight;if(i>=w.length){clearInterval(t);setBot(false);res()}},40)})}
+function md(t){let s=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[\*\-]\s+(.+)$/gm,"<li>$1</li>");s=s.replace(/(?:<li>.*<\/li>\n?)+/g,m=>"<ul>"+m.replace(/\n/g,"")+"</ul>");return s.replace(/\n/g,"<br>")}
 function keyForm(){const m=$("#msgs"),d=document.createElement("div");d.className="b a";
-d.innerHTML='Pehli baar apni Gemini API key yahan paste karo. Ye sirf is device ke browser mein save hoti hai, kahin upload nahi hoti.<div style="display:flex;gap:8px;margin-top:10px"><input id="gk" type="password" placeholder="AIza..." style="flex:1;min-width:0;padding:10px 14px;border-radius:12px;border:1px solid var(--stroke);background:var(--bg);color:var(--text);outline:none"><button class="chip" id="gks">Save</button></div>';
+d.innerHTML='To use the AI, paste your Gemini API key once. It is saved only in this browser and never uploaded.<div class="krow" style="margin-top:10px"><input id="gk" type="password" placeholder="AIza..."><button class="btn" id="gks">Save</button></div>';
 m.appendChild(d);m.scrollTop=m.scrollHeight;
-$("#gks").onclick=()=>{const v=$("#gk").value.trim();if(!v)return;try{localStorage.setItem("gk",v);d.textContent="Key save ho gayi. Ab apna sawal dobara pucho."}catch(e){d.textContent="Is browser mein key save nahi ho saki."}}}
+$("#gks").onclick=()=>{const v=$("#gk").value.trim();if(!v)return;try{localStorage.setItem("gk",v);d.textContent="Key saved. Ask your question again."}catch(e){d.textContent="This browser could not save the key."}}}
 async function ask(q){
 if(st.busy)return;st.busy=true;$("#go").disabled=true;
 let key="";try{key=localStorage.getItem("gk")||""}catch(e){}
@@ -334,31 +450,34 @@ bubble("u",q);
 if(!key){keyForm();st.busy=false;$("#go").disabled=false;return}
 const out=bubble("a","");out.innerHTML='<span class="ty"><span></span><span></span><span></span></span>';
 st.chat.msgs.push({role:"user",content:q});
-const sys="Tum ek market news analyst ho. Jawab Roman Urdu mein do, saaf aur aasan zaban mein, short paragraphs. Context mein wo page, khabar ya data hai jo banda abhi dekh raha hai: agar sawal usi ke baare mein ho to usi ke hisab se jawab do. Agar sawal kisi aur cheez ke baare mein ho to uska bhi seedha jawab do. Apni taraf se numbers ya facts mat banao; agar context mein na ho to saaf kaho ke maloom nahi. Ye sirf andaza hai, guarantee nahi.\n\nCONTEXT:\n"+st.chat.ctx;
+const L=cfg.lang==="en"?"English":"Roman Urdu (Urdu written in English letters)";
+const sys="You are a friendly, precise market news analyst inside a news app. Reply in "+L+", in clear simple words, short paragraphs; use **bold** for key terms and '- ' bullets when listing. The CONTEXT says which page, story or data the user is looking at: if the question is about it, answer from it. If the question is about something else, answer that directly. Never invent numbers or facts that are not in the context; if you do not know, say so. Everything is an estimate, not financial advice.\n\nCONTEXT:\n"+st.chat.ctx;
 try{
 const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+GM+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:st.chat.msgs.slice(-10).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{temperature:.4,maxOutputTokens:800}})});
-if(r.status===400||r.status===403){try{localStorage.removeItem("gk")}catch(e){}out.textContent="Key galat lagti hai ya band ho gayi. Nayi key daalo.";st.chat.msgs.pop();keyForm()}
+body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:st.chat.msgs.slice(-10).map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{temperature:.4,maxOutputTokens:900}})});
+if(r.status===400||r.status===403){try{localStorage.removeItem("gk")}catch(e){}out.textContent="That key looks invalid or disabled. Please enter a new key.";st.chat.msgs.pop();keyForm()}
 else if(!r.ok)throw new Error(r.status);
 else{const j=await r.json(),text=((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("").trim();if(!text)throw new Error("empty");
-await typeOut(out,text);st.chat.msgs.push({role:"assistant",content:text})}
-}catch(err){setBot(false);out.textContent="Kuch masla aaya, dobara try karo.";st.chat.msgs.pop()}
+await typeOut(out,text);out.classList.add("f");out.dataset.raw=text;out.innerHTML=md(text)+`<div class="acts"><button data-copy="1">${ic("copy")}Copy</button></div>`;
+$("#msgs").scrollTop=$("#msgs").scrollHeight;st.chat.msgs.push({role:"assistant",content:text})}
+}catch(err){setBot(false);out.textContent="Something went wrong. Please try again.";st.chat.msgs.pop()}
 st.busy=false;$("#go").disabled=false}
 /* ---------- robot ---------- */
 function botSvg(){return '<svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><line class="stem" x1="32" y1="9" x2="32" y2="16"/><circle class="tipc" cx="32" cy="6" r="3.6"/><rect class="ear" x="4" y="27" width="6" height="13" rx="3"/><rect class="ear" x="54" y="27" width="6" height="13" rx="3"/><rect class="head" x="9" y="15" width="46" height="38" rx="15"/><rect class="face" x="14" y="21" width="36" height="25" rx="11"/><ellipse class="eye" cx="24.5" cy="31.5" rx="3.3" ry="4.2"/><ellipse class="eye" cx="39.5" cy="31.5" rx="3.3" ry="4.2"/><rect class="mouth" x="28" y="38.5" width="8" height="2.4" rx="1.2"/></svg>'}
+const welcome=name=>`<div class="welcome glass">You are on <b>${esc(name)}</b>. Ask about this page, or ask me anything about the markets.</div>`;
 function detailInfo(){const d=st.detail,x=curDetail();
-if(d.k==="n")return{name:x.t,tip:"Ye khabar samajh nahi aayi? <b>Mujhse pucho.</b>",chips:["Tafseel se batao","Ye kya cheez hai?","Ye kyun hua?","Market kese move kar sakti hai?"],ctx:"Banda abhi is khabar ka page padh raha hai. KHABAR: "+x.t+". "+x.s+" "+x.long+" Market move (khabar ke mutabiq): "+(x.mm||"zikr nahi")+" Impact: "+x.impact+" Mood: "+x.mood+" Focus: "+x.focus+" Scenario: "+x.sc+" Sources: "+x.src};
-return{name:x.n,tip:"Ye data samajhna hai? <b>Mujhse pucho.</b>",chips:["Ye data kya hota hai?","Taza number ka kya matlab hai?","Gold, dollar, stocks par asar?"],ctx:"Banda abhi is economic data ka page padh raha hai. DATA: "+x.n+", waqt "+x.time+" "+x.t2+", taza "+x.f+", pehla "+x.p+". "+x.note}}
+if(d.k==="n")return{name:x.t,tip:"Not clear? <b>Ask me about this story.</b>",chips:["Explain this simply","Why did this happen?","What could this mean for markets?","Who is affected?"],ctx:"The user is reading this story. STORY: "+x.t+". "+x.s+" "+x.long+" Market move mentioned in story: "+(x.mm||"none")+" Impact: "+x.impact+" Mood: "+x.mood+" Focus: "+x.focus+" Scenario: "+x.sc+" Sources: "+x.src};
+return{name:x.n,tip:"Want this explained? <b>Ask me.</b>",chips:["What is this data?","What does the latest number mean?","Impact on gold, dollar, stocks?"],ctx:"The user is viewing this economic data release. DATA: "+x.n+", date "+x.time+" "+x.t2+", latest "+x.f+", previous "+x.p+". "+x.note}}
 function pageInfo(){
 if(st.detail)return detailInfo();
-if(st.tab==="mkt"){const a=A[st.hero];return{name:"Market",tip:"Salaam! <b>"+a.n+"</b> aaj "+(a.c>=0?"+":"")+a.c.toFixed(2)+"% hai. Kisi asset par tap karo ya mujhse pucho.",chips:["Aaj market ka mood kya hai?","Gold kyun gir raha hai?","Bitcoin ka kya scene hai?"],ctx:"Banda abhi Market page par hai aur "+a.n+" ka chart dekh raha hai ("+TF[st.tf]+")."}}
-if(st.tab==="news"){const nw=news.filter(n=>n.m<60).length;return{name:"Khabrein",tip:"Abhi <b>"+nw+" nayi khabar</b> hai. Kisi par tap karo, main samjhata hoon.",chips:["Aaj ki sabse badi khabar?","Market ka mood kya hai?","Kis cheez par nazar rakhun?"],ctx:"Banda abhi Khabrein page par hai (khabron ki timeline dekh raha hai)."}}
-const t=["Aaj <b>"+cal.today.length+"</b> data aa raha hai.","Is hafte <b>"+cal.week.length+"</b> data hai. Pucho!","Agle hafte <b>"+cal.next.length+"</b> data aa raha hai."],nm=["Data (Aaj)","Data (Is hafte)","Data (Agle hafte)"];
-return{name:nm[st.ct],tip:t[st.ct],chips:["Is hafte ka sabse bada data?","CPI aaye to kya hoga?","Aaj kaunsa data aane ka chance hai?"],ctx:"Banda abhi economic Data page par hai, tab: "+nm[st.ct]+"."}}
+if(st.tab==="mkt"){const a=A[st.hero];return{name:"Market",tip:"Hi! <b>"+a.n+"</b> is "+(a.c>=0?"+":"")+a.c.toFixed(2)+"% today. Tap any asset, or ask me.",chips:["What is the market mood today?","Why is gold moving?","What is happening with Bitcoin?"],ctx:"The user is on the Market page, looking at the "+a.n+" chart ("+TF[st.tf]+")."}}
+if(st.tab==="news"){const nw=news.filter(n=>n.m<60).length;return{name:"News",tip:nw?"<b>"+nw+" new stor"+(nw===1?"y":"ies")+"</b> in the last hour. Tap one and I'll explain it.":"No new stories in the last hour. Tap any story and I'll explain it.",chips:["What is today's biggest story?","Summarize today's news","What should I watch?"],ctx:"The user is on the News page, browsing the news timeline."}}
+const t=["<b>"+cal.today.length+"</b> data release(s) today.","<b>"+cal.week.length+"</b> data release(s) this week. Ask me!","<b>"+cal.next.length+"</b> data release(s) next week."],nm=["Data (Today)","Data (This week)","Data (Next week)"];
+return{name:nm[st.ct],tip:t[st.ct],chips:["What matters most this week?","What happens if CPI is high?","What is the Fed rate?"],ctx:"The user is on the economic Data page, tab: "+nm[st.ct]+"."}}
 function placeTip(){const t=$("#tip"),r=$("#fab").getBoundingClientRect(),right=(r.left+r.width/2)>innerWidth/2;if(r.top<120){t.style.bottom="auto";t.style.top=(r.bottom+8)+"px"}else{t.style.top="auto";t.style.bottom=(innerHeight-r.top+8)+"px"}if(right){t.style.left="auto";t.style.right=Math.max(8,innerWidth-r.right)+"px";t.style.transformOrigin="right bottom"}else{t.style.right="auto";t.style.left=Math.max(8,r.left)+"px";t.style.transformOrigin="left bottom"}}
 function robotTip(){if(!A.length)return;const p=pageInfo(),t=$("#tip"),f=$("#fab");t.innerHTML=p.tip;placeTip();t.classList.remove("show");f.classList.remove("hop");void f.offsetWidth;f.classList.add("hop");setTimeout(()=>t.classList.add("show"),350);clearTimeout(tipTimer);tipTimer=setTimeout(()=>t.classList.remove("show"),7500)}
 function botOpen(){if(!A.length)return;const p=pageInfo();$("#tip").classList.remove("show");
-openSheet("Market AI \u2022 "+p.name,`<div class="welcome glass">Aap abhi <b>${p.name}</b> page par ho. Is page ke baare mein pucho ya koi bhi aur sawal likho.</div>`,p.ctx+"\n"+allCtx(),p.chips)}
+openSheet("Market AI \u2022 "+p.name,welcome(p.name),p.ctx+"\n"+allCtx(),p.chips)}
 $("#tip").onclick=botOpen;
 (function(){const fab=$("#fab");let d=null;
 fab.addEventListener("pointerdown",e=>{const r=fab.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,m:false};try{fab.setPointerCapture(e.pointerId)}catch(x){}});
@@ -371,12 +490,18 @@ function buildCal(e){const td=new Date();td.setHours(0,0,0,0);const D=864e5,mon=
 const mp=x=>{const dt=new Date(x.date+"T00:00:00"),ds=dt.toLocaleDateString([],{day:"numeric",month:"short"});return{n:x.name,time:dt.toLocaleDateString([],{weekday:"long"}),t2:ds,st:x.st,note:x.note+(x.extra?" \u2022 "+x.extra:""),f:x.latest||"-",p:x.prev||"-",a:ds,d:dt}};
 const m=(e.past||[]).concat(e.events||[]).map(mp).sort((a,b)=>a.d-b.d);
 cal={today:m.filter(x=>+x.d===+td),week:m.filter(x=>+x.d>=mon&&+x.d<mon+7*D),next:m.filter(x=>+x.d>=mon+7*D&&+x.d<mon+14*D)}}
+const mapNews=n=>({id:n.id,ts:n.ts,t:n.title,orig:n.orig||"",m:Math.max(0,Math.round((Date.now()-new Date(n.ts))/60000)),imp:n.importance>=3?"High":n.importance===2?"Medium":"Low",type:n.sentiment==="bear"?"bear":"bull",s:n.summary,long:n.detail,mm:n.market_move||"",impact:n.impact,mood:n.mood,focus:n.focus,sc:n.scenario,src:(n.sources||[]).join(", "),link:n.link||""});
+function ingest(d){A=d.prices||[];news=(d.news||[]).map(mapNews).filter(n=>n.m<7*1440).sort((a,b)=>a.m-b.m);st.updated=d.updatedAt;buildCal(d.econ||{});st.rate=(d.econ&&d.econ.rate)||""}
 async function load(){try{const r=await fetch(FS);if(!r.ok)throw new Error(r.status);const j=await r.json(),d={};for(const k in j.fields)d[k]=fv(j.fields[k]);
-A=d.prices||[];news=(d.news||[]).map(n=>{const m=Math.max(0,Math.round((Date.now()-new Date(n.ts))/60000));return{id:n.id,t:n.title,orig:n.orig||"",m:m,imp:n.importance>=3?"Bohot Important":n.importance===2?"Important":"Chhoti",type:n.sentiment==="bear"?"bear":"bull",s:n.summary,long:n.detail,mm:n.market_move||"",impact:n.impact,mood:n.mood,focus:n.focus,sc:n.scenario,src:(n.sources||[]).join(", "),link:n.link||""}});
-st.updated=d.updatedAt;buildCal(d.econ||{});st.rate=(d.econ&&d.econ.rate)||"";st.err=null}catch(e){st.err="Data load nahi hua. Internet check karo."}
+const prev=new Set(news.map(n=>n.id));ingest(d);LS.set("cache",d);st.err=null;
+if(prev.size){const fresh=news.filter(n=>!prev.has(n.id));if(fresh.length){toast(fresh.length+" new "+(fresh.length===1?"story":"stories"));notify(fresh)}}
+}catch(e){if(!A.length)st.err="Couldn't load data. Check your internet connection."}
 render()}
 setInterval(()=>{if(!document.hidden)load()},300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+applyCfg();if(cfg.notif!=="off")regSW();
 $("#botSlot").innerHTML=botSvg();$("#miniBot").innerHTML=botSvg();
+const cached=LS.get("cache",null);if(cached){try{ingest(cached)}catch(e){}}
 render();load();
 </script>
 </body>
