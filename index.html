@@ -324,7 +324,7 @@ h+=`<div class="wr glass press in${i===st.hero?" sel":""}" style="--i:${i+3}" da
 h+=header("News");
 const day=news.filter(n=>n.m<1440),b=day.filter(n=>n.type==="bull").length,r=day.length-b,pct=day.length?Math.round(b/day.length*100):50;
 const unread=news.filter(n=>!read.has(n.id)).length;
-h+=`<div class="mood glass in" style="--i:1"><div class="mh"><b>Market sentiment</b><span>Last 24h \u2022 ${day.length} stories</span></div><div class="bar"><i class="bu" style="--w:${pct}%"></i></div><div class="ml num"><span class="up">${b} Bullish</span><span class="down">${r} Bearish</span></div><div class="mf"><span>New stories are fetched about every 30 min \u2022 last 7 days kept</span><a data-readall="1">${unread?`Mark ${unread} read`:"All read"}</a></div></div>`;
+h+=`<div class="mood glass in" style="--i:1"><div class="mh"><b>Market sentiment</b><span>Last 24h \u2022 ${day.length} stories</span></div><div class="bar"><i class="bu" style="--w:${pct}%"></i></div><div class="ml num"><span class="up">${b} Bullish</span><span class="down">${r} Bearish</span></div><div class="mf"><span>New stories are fetched about every 15 min \u2022 last 7 days kept</span><a data-readall="1">${unread?`Mark ${unread} read`:"All read"}</a></div></div>`;
 h+=`<div class="srch glass in" style="--i:2">${ic("search")}<input id="sq" placeholder="Search news..." value="${esc(st.q)}" autocomplete="off"></div>`;
 const nsv=Object.keys(saved).length;
 h+=`<div class="fl in" style="--i:3" id="fl">${[["all","All"],["bull","Bullish"],["bear","Bearish"],["high","High impact"],["saved","Saved ("+nsv+")"]].map(f=>`<button class="fc${st.flt===f[0]?" on":""}" data-f="${f[0]}">${f[1]}</button>`).join("")}</div><div id="nl"></div>`;
@@ -401,7 +401,7 @@ function settingsHtml(){return `
 <div class="srow glass"><b>Gemini API key</b><small>Status: ${hasKey()?"saved on this device":"not set"}. The key stays in this browser only and is never uploaded.</small><div class="krow"><input id="gkset" type="password" placeholder="${hasKey()?"Paste a new key to replace":"Paste your key (AIza...)"}"><button class="btn" id="gksv">Save</button></div>${hasKey()?'<div style="margin-top:8px"><button class="btn g" id="gkrm">Remove key</button></div>':""}</div>
 <div class="srow glass"><b>AI model</b><small>Google Gemini 3.5 Flash-Lite (free tier via Google AI Studio). Used by this app for chat and by the server for news analysis.</small></div></div>
 <div class="sg"><h4>Data</h4>
-<div class="srow glass"><b>How updates work</b><small>The server collects news, prices and economic data about every 30 minutes. This app checks for fresh data every 5 minutes. Stories older than 7 days are deleted automatically.</small></div>
+<div class="srow glass"><b>How updates work</b><small>The server collects news, prices and economic data about every 15 minutes. This app checks for fresh data every 5 minutes. Stories older than 7 days are deleted automatically.</small></div>
 <div class="srow glass"><b>Reset</b><small>Clears read marks and saved stories on this device.</small><button class="btn g" id="rsd">Clear read history &amp; saved</button></div></div>`}
 function openSettings(){$("#setBody").innerHTML=settingsHtml();$("#scrim").classList.add("open","s2");$("#sheet2").classList.add("open");document.body.style.overflow="hidden"}
 function closeSettings(){$("#scrim").classList.remove("open","s2");$("#sheet2").classList.remove("open");document.body.style.overflow=""}
