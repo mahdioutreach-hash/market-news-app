@@ -120,6 +120,7 @@ h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:line
 .sc div{font-size:14.5px;line-height:1.5}
 .lnk{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:18px;color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 12px 28px rgba(100,95,255,.4);margin:6px 0 12px}
 .hint{font-size:13px;color:var(--muted);text-align:center;padding:8px 14px 0}
+.sb{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-right:4px}.sb.past{background:var(--upbg);color:var(--up)}.sb.today{background:var(--warnbg);color:var(--warn)}.sb.soon{background:var(--soft);color:var(--muted)}
 .rt{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2) 60%,#d45bff);box-shadow:0 18px 40px rgba(110,90,255,.4);margin:2px 0 12px}
 .rt:after{content:"";position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:sweep 4.5s ease-in-out infinite}
 .rt small{display:block;opacity:.85;font-size:12.5px;font-weight:600;margin-bottom:2px}
@@ -220,6 +221,7 @@ body.talk .mouth{animation:talk .22s infinite alternate}
 .b.a.f{white-space:normal}.b.a ul{margin:6px 0;padding-left:18px}.b.a li{margin:3px 0}
 .acts{display:flex;gap:6px;margin-top:8px}.acts button{border:0;background:var(--soft);color:var(--muted);border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;gap:5px;align-items:center}.acts .ic{width:13px;height:13px}
 .shh .x{display:grid;place-items:center}
+.shh h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
 
 [hidden]{display:none!important}
 .inp{align-items:flex-end;gap:8px;padding-top:2px}
@@ -271,8 +273,9 @@ const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({theme:"auto",size:1,notif:"off",lang:"ur",depth:"short"},LS.get("cfg",{}));
 const saveCfg=()=>LS.set("cfg",cfg);
+const L=(en,ur)=>cfg.lang==="en"?en:ur;
 let read=new Set(LS.get("read",[])),saved=LS.get("saved",{});
-let A=[],news=[],cal={today:[],week:[],next:[]};
+let A=[],news=[],cal={today:[],week:[],next:[]},calAll=[];
 const TF=["1W","1M"];
 const st={tab:"mkt",ct:1,hero:0,tf:0,chat:null,busy:false,detail:null,pv:{},updated:null,rate:"",err:null,cv:[],cp:[],flt:"all",q:""};
 let lastKey="",tipTimer;
@@ -311,6 +314,8 @@ return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></d
 function dayLabel(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);if(+dd===+t)return "Today";if(+dd===+t-864e5)return "Yesterday";return d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"short"})}
 function newsCard(n,i){const m=age(n),rd=read.has(n.id),sv=!!saved[n.id];
 return `<div class="nc glass press ${n.type}${rd?" rd":""} in" style="--i:${i}" data-news="${n.id}"><button class="bm${sv?" on":""}" data-save="${n.id}" aria-label="Save">${ic("bm")}</button><div class="meta">${m<60?'<span class="new">NEW</span>':!rd?'<i class="ud"></i>':""}<span>${clock(m)}</span><span>\u2022</span><span>${ago(m)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p>${n.mm?`<p class="mm"><b>Market in story:</b> ${esc(n.mm)}</p>`:""}<span class="tag ${n.type}">${n.type==="bull"?"Bullish":"Bearish"}</span> <span class="tag ${n.imp==="High"?"hi":"lo"}">${n.imp} impact</span> <span class="srcl">${esc(n.src)}</span></div>`}
+const phLabel=e=>e.ph==="past"?"Released":e.ph==="today"?"Today":(e.dd===1?"Tomorrow":"In "+e.dd+" days");
+const boxes=(e,third)=>`<div>${e.ph==="past"?"Actual":"Last reading"}<b>${e.f}</b></div><div>${e.ph==="past"?"Previous":"Before that"}<b>${e.p}</b></div>${third?`<div>Release<b>${e.a}</b></div>`:""}`;
 function renderList(anim){
 const box=$("#nl");if(!box)return;box.classList.toggle("noanim",!anim);
 let src=st.flt==="saved"?Object.values(saved).map(n=>({...n,m:age(n)})):news.slice();
@@ -353,8 +358,8 @@ h+=header("Data");
 const keys=["today","week","next"],items=cal[keys[st.ct]];
 h+=st.rate?`<div class="rt in" style="--i:1"><small>Current Fed funds rate</small><b class="num">${st.rate}</b></div>`:"";
 h+=seg("ct",["Today","This week","Next week"],st.ct);
-h+=items.map((e,i)=>`<div class="ec glass press in" style="--i:${i+2}" data-ev="${keys[st.ct]}:${i}"><div class="dt"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString([],{month:"short"})}</span></div><div class="bd"><div class="tp"><span>${e.time}</span>${imp(e.st)}</div><h3>${e.n}</h3><p>${e.note}</p><div class="nm num"><div>Latest<b>${e.f}</b></div><div>Previous<b>${e.p}</b></div></div></div></div>`).join("");
-if(!items.length)h+=`<div class="empty">${ic("cal")}<div>No data releases in this period</div></div>`;
+h+=items.map((e,i)=>`<div class="ec glass press in" style="--i:${i+2}" data-ev="${keys[st.ct]}:${i}"><div class="dt"><b>${e.d.getDate()}</b><span>${e.d.toLocaleDateString([],{month:"short"})}</span></div><div class="bd"><div class="tp"><span><span class="sb ${e.ph}">${phLabel(e)}</span> ${e.time}, ${e.t2}</span>${imp(e.st)}</div><h3>${e.n}</h3><p>${e.note}</p><div class="nm num">${boxes(e)}</div></div></div>`).join("");
+if(!items.length){const wk=[0,6].includes(new Date().getDay()),nx=calAll.find(x=>x.ph==="soon");h+=`<div class="empty">${ic("cal")}<div>${st.ct===0?(wk?"No US data releases today. US data is not released on weekends.":"No US data releases today."):"No data releases in this period."}</div>${nx?`<div style="margin-top:8px;font-size:13px">Next: <b>${nx.n}</b> on ${nx.time}, ${nx.t2} (${phLabel(nx).toLowerCase()})</div>`:""}</div>`}
 }
 v.innerHTML=h;if(st.tab==="news")renderList(changed);after(changed);
 }
@@ -383,7 +388,7 @@ ${x.link?`<a class="lnk press in" style="--i:9" href="${x.link}" target="_blank"
 <div class="hint in" style="--i:10">Need help understanding this? Tap the robot and ask.</div>`;
 }else{
 h=`<div class="dtop in"><button class="bk press" data-back="1">${ic("back")}</button><span class="tt2">Data</span></div>
-<article class="dh glass in" style="--i:1"><div class="tags"><span class="tag lo">${x.time} \u2022 ${x.t2}</span>${imp(x.st)}</div><h2>${x.n}</h2><div class="meta2">${x.note}</div><div class="nm num" style="margin-top:16px"><div>Latest<b>${x.f}</b></div><div>Previous<b>${x.p}</b></div><div>Release<b>${x.a}</b></div></div></article>
+<article class="dh glass in" style="--i:1"><div class="tags"><span class="sb ${x.ph}">${phLabel(x)}</span><span class="tag lo">${x.time} \u2022 ${x.t2}</span>${imp(x.st)}</div><h2>${x.n}</h2><div class="meta2">${x.note}</div><div class="nm num" style="margin-top:16px">${boxes(x,true)}</div></article>
 ${sec("branch","Scenario (estimate)","If the new number comes in above expectations, the dollar may strengthen and gold/stocks may come under pressure. Below expectations often does the opposite.",2)}
 <div class="hint in" style="--i:3">Need help understanding this? Tap the robot and ask.</div>`;
 }
@@ -446,11 +451,12 @@ fresh.filter(n=>cfg.notif==="all"||n.imp==="High").slice(0,3).forEach(pushNote)}
 /* ---------- AI chat ---------- */
 const APP_HELP="ABOUT THIS APP: Market News has 3 tabs. MARKET: watchlist of assets with price, % change and charts (1W/1M); tap an asset to change the big chart; drag on the chart to see exact values. NEWS: stories from CNBC, Bloomberg, Investing.com and MarketWatch, rewritten in Roman Urdu with a Bullish/Bearish tag, impact, mood and scenario; filters (All, Bullish, Bearish, High impact, Saved), search, bookmark to save a story, share; stories older than 7 days are removed automatically; the Market sentiment bar shows the bullish vs bearish share of the last 24h. DATA: US economic releases (CPI, PPI, jobs report, retail sales, jobless claims, GDP) with latest and previous values and the Fed funds rate, in Today / This week / Next week tabs. SETTINGS (sliders icon): theme, text size, notifications, AI reply language, Gemini key. The draggable robot is this AI assistant. Analyst forecast numbers are not available in the app. Impact, mood and scenario are AI estimates, not advice.";
 function allCtx(){
-const E=a=>a.map(e=>"- "+e.time+" "+e.t2+": "+e.n+" | latest "+e.f+" | previous "+e.p).join("\n")||"none";
+const E=a=>a.map(e=>"- "+e.time+" "+e.t2+" ["+(e.ph==="past"?"RELEASED":e.ph==="today"?"TODAY":"UPCOMING")+"]: "+e.n+" | "+(e.ph==="past"?"actual ":"last reading ")+e.f+" | previous "+e.p).join("\n")||"none";
 const P=A.map(a=>{const sp=a.spark||[],w=sp.length>7?((sp[sp.length-1]/sp[sp.length-8]-1)*100).toFixed(2):"n/a",m=sp.length>1?((sp[sp.length-1]/sp[0]-1)*100).toFixed(2):"n/a";return "- "+a.n+" ("+a.s+"): "+fmt(a.v)+", today "+(a.c>=0?"+":"")+a.c+"%, 7-day "+w+"%, 30-day "+m+"%"}).join("\n");
 const N=news.slice(0,40).map(n=>"- ["+n.imp+" impact, "+(n.type==="bull"?"Bullish":"Bearish")+"] "+clock(n.m)+" ("+ago(n.m)+") "+n.t+": "+n.s+(n.mm?" | Market move in story: "+n.mm:"")+" (Source: "+n.src+")").join("\n");
 return "NOW: "+new Date().toLocaleString()+"\nDATA LAST UPDATED BY SERVER: "+(st.updated?new Date(st.updated).toLocaleString():"unknown")+" (the server refreshes about every 15 minutes, so prices are near-live, not tick-by-tick; when quoting a price always say 'as of' that time)\nPRICES (watchlist):\n"+P+"\nFED FUNDS RATE: "+(st.rate||"n/a")+"\nNEWS (last 7 days, newest first):\n"+N+"\nECONOMIC DATA TODAY:\n"+E(cal.today)+"\nTHIS WEEK:\n"+E(cal.week)+"\nNEXT WEEK:\n"+E(cal.next)+"\nSAVED STORIES: "+(Object.values(saved).map(x=>x.t).join("; ")||"none")+"\n\n"+APP_HELP}
-const GEN=["Summarize in 3 points","Bull vs bear case","Explain like I'm new","What are the risks?"];
+const gen=()=>L(["Summarize in 3 points","Bull vs bear case","Explain like I'm new","What are the risks?"],["3 points mein khulasa","Bull vs bear case","Naye banday ki tarah samjhao","Kya khatre hain?"]);
+function drawChips(){const p=pageInfo();$("#chips").innerHTML=p.chips.concat(gen()).map(x=>`<button class="chip press">${esc(x)}</button>`).join("");$("#q").placeholder=L("Ask anything...","Kuch bhi pucho...")}
 const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 const hm=t=>new Date(t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 const TY='<span class="ty"><span></span><span></span><span></span></span>';
@@ -468,7 +474,7 @@ function openSheet(title,html,ctx,chips,key){
 st.chat={key:key||"x",ctx:ctx,msgs:LS.get("chat:"+(key||"x"),[])};
 $("#shT").textContent=title;$("#msgs").innerHTML=html;
 st.chat.msgs.forEach((m,i)=>{if(m.role==="user")bubble("u",m.content,m.t);else{const d=bubble("a","");finishAI(d,m.content,m.t,i===st.chat.msgs.length-1)}});
-$("#chips").innerHTML=chips.concat(GEN).map(x=>`<button class="chip press">${esc(x)}</button>`).join("");
+drawChips();
 renderCtl();$("#chips").hidden=st.chat.msgs.length>0;grow();updSend();
 $("#scrim").classList.add("open");$("#sheet").classList.add("open");document.body.style.overflow="hidden";
 requestAnimationFrame(()=>{scrollEnd(true);grow()})}
@@ -476,7 +482,7 @@ function closeSheet(){if(st.abort)st.abort.abort();$("#scrim").classList.remove(
 $("#scrim").onclick=()=>{closeSheet();closeSettings()};$("#shX").onclick=closeSheet;
 $("#exp").onclick=()=>$("#sheet .sh").classList.toggle("full");
 $("#clr").onclick=()=>{if(!st.chat)return;if(st.abort)st.abort.abort();LS.set("chat:"+st.chat.key,[]);st.chat.msgs=[];$("#chips").hidden=false;$("#msgs").innerHTML=welcome(pageInfo().name)};
-$("#ctl").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;const k=b.dataset.tg;cfg[k]=k==="depth"?(cfg.depth==="long"?"short":"long"):(cfg.lang==="en"?"ur":"en");saveCfg();renderCtl()});
+$("#ctl").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;const k=b.dataset.tg;cfg[k]=k==="depth"?(cfg.depth==="long"?"short":"long"):(cfg.lang==="en"?"ur":"en");saveCfg();renderCtl();drawChips()});
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)ask(c.textContent)});
 $("#msgs").addEventListener("click",e=>{
 const c=e.target.closest("[data-copy]");if(c){try{navigator.clipboard.writeText(c.closest(".b").dataset.raw);toast("Copied")}catch(err){}return}
@@ -533,16 +539,16 @@ st.chat.msgs.push({role:"assistant",content:clean,t:Date.now()});LS.set("chat:"+
 showFU(stopped?[]:fu)}
 /* ---------- robot ---------- */
 function botSvg(){return '<svg class="bot" viewBox="0 0 64 64" aria-hidden="true"><line class="stem" x1="32" y1="9" x2="32" y2="16"/><circle class="tipc" cx="32" cy="6" r="3.6"/><rect class="ear" x="4" y="27" width="6" height="13" rx="3"/><rect class="ear" x="54" y="27" width="6" height="13" rx="3"/><rect class="head" x="9" y="15" width="46" height="38" rx="15"/><rect class="face" x="14" y="21" width="36" height="25" rx="11"/><ellipse class="eye" cx="24.5" cy="31.5" rx="3.3" ry="4.2"/><ellipse class="eye" cx="39.5" cy="31.5" rx="3.3" ry="4.2"/><rect class="mouth" x="28" y="38.5" width="8" height="2.4" rx="1.2"/></svg>'}
-const welcome=name=>`<div class="welcome glass">You are on <b>${esc(name)}</b>. Ask about this page, or ask me anything about the markets.</div>`;
+const welcome=name=>`<div class="welcome glass">${L("You are on <b>"+esc(name)+"</b>. Ask about this page, or ask me anything about the markets.","Aap abhi <b>"+esc(name)+"</b> par ho. Is page ke baare mein pucho, ya markets ke baare mein kuch bhi.")}</div>`;
 function detailInfo(){const d=st.detail,x=curDetail();
-if(d.k==="n")return{key:"n:"+x.id,name:x.t,tip:"Not clear? <b>Ask me about this story.</b>",chips:["Explain this simply","Why did this happen?","What could this mean for markets?","Who is affected?"],ctx:"The user is reading this story. STORY: "+x.t+". "+x.s+" "+x.long+" Market move mentioned in story: "+(x.mm||"none")+" Impact: "+x.impact+" Mood: "+x.mood+" Focus: "+x.focus+" Scenario: "+x.sc+" Sources: "+x.src};
-return{key:"e:"+x.n+x.a,name:x.n,tip:"Want this explained? <b>Ask me.</b>",chips:["What is this data?","What does the latest number mean?","Impact on gold, dollar, stocks?"],ctx:"The user is viewing this economic data release. DATA: "+x.n+", date "+x.time+" "+x.t2+", latest "+x.f+", previous "+x.p+". "+x.note}}
+if(d.k==="n")return{key:"n:"+x.id,name:x.t,tip:L("Not clear? <b>Ask me about this story.</b>","Samajh nahi aaya? <b>Mujhse pucho.</b>"),chips:L(["Explain this simply","Why did this happen?","What could this mean for markets?","Who is affected?"],["Aasan lafzon mein samjhao","Ye kyun hua?","Market par kya asar ho sakta hai?","Kis par asar parega?"]),ctx:"The user is reading this story. STORY: "+x.t+". "+x.s+" "+x.long+" Market move mentioned in story: "+(x.mm||"none")+" Impact: "+x.impact+" Mood: "+x.mood+" Focus: "+x.focus+" Scenario: "+x.sc+" Sources: "+x.src};
+return{key:"e:"+x.n+x.a,name:x.n,tip:L("Want this explained? <b>Ask me.</b>","Ye data samajhna hai? <b>Mujhse pucho.</b>"),chips:L(["What is this data?","What does the latest number mean?","Impact on gold, dollar, stocks?"],["Ye data kya hota hai?","Is number ka kya matlab hai?","Gold, dollar, stocks par asar?"]),ctx:"The user is viewing this economic data release. DATA: "+x.n+", date "+x.time+" "+x.t2+", status "+(x.ph==="past"?"already released (actual "+x.f+")":"not released yet (last reading "+x.f+")")+", previous "+x.p+". "+x.note}}
 function pageInfo(){
 if(st.detail)return detailInfo();
-if(st.tab==="mkt"){const a=A[st.hero];return{key:"p:market",name:"Market",tip:"Hi! <b>"+a.n+"</b> is "+(a.c>=0?"+":"")+a.c.toFixed(2)+"% today. Tap any asset, or ask me.",chips:["What is the market mood today?","Why is gold moving?","What is happening with Bitcoin?"],ctx:"The user is on the Market page, looking at the "+a.n+" chart ("+TF[st.tf]+")."}}
-if(st.tab==="news"){const nw=news.filter(n=>n.m<60).length;return{key:"p:news",name:"News",tip:nw?"<b>"+nw+" new stor"+(nw===1?"y":"ies")+"</b> in the last hour. Tap one and I'll explain it.":"No new stories in the last hour. Tap any story and I'll explain it.",chips:["What is today's biggest story?","Summarize today's news","What should I watch?"],ctx:"The user is on the News page, browsing the news timeline."}}
-const t=["<b>"+cal.today.length+"</b> data release(s) today.","<b>"+cal.week.length+"</b> data release(s) this week. Ask me!","<b>"+cal.next.length+"</b> data release(s) next week."],nm=["Data (Today)","Data (This week)","Data (Next week)"];
-return{key:"p:data"+st.ct,name:nm[st.ct],tip:t[st.ct],chips:["What matters most this week?","What happens if CPI is high?","What is the Fed rate?"],ctx:"The user is on the economic Data page, tab: "+nm[st.ct]+"."}}
+if(st.tab==="mkt"){const a=A[st.hero];return{key:"p:market",name:"Market",tip:L("Hi! <b>"+a.n+"</b> is "+(a.c>=0?"+":"")+a.c.toFixed(2)+"% today. Tap any asset, or ask me.","Salaam! <b>"+a.n+"</b> aaj "+(a.c>=0?"+":"")+a.c.toFixed(2)+"% hai. Kisi asset par tap karo ya mujhse pucho."),chips:L(["What is the market mood today?","Why is gold moving?","What is happening with Bitcoin?"],["Aaj market ka mood kya hai?","Gold kyun move kar raha hai?","Bitcoin ka kya scene hai?"]),ctx:"The user is on the Market page, looking at the "+a.n+" chart ("+TF[st.tf]+")."}}
+if(st.tab==="news"){const nw=news.filter(n=>n.m<60).length;return{key:"p:news",name:"News",tip:nw?L("<b>"+nw+" new stor"+(nw===1?"y":"ies")+"</b> in the last hour. Tap one and I'll explain it.","Pichle ghante mein <b>"+nw+" nayi khabar</b>. Tap karo, main samjhata hoon."):L("No new stories in the last hour. Tap any story and I'll explain it.","Pichle ghante mein koi nayi khabar nahi. Kisi bhi khabar par tap karo, main samjhata hoon."),chips:L(["What is today's biggest story?","Summarize today's news","What should I watch?"],["Aaj ki sabse badi khabar?","Aaj ki khabron ka khulasa","Kis cheez par nazar rakhun?"]),ctx:"The user is on the News page, browsing the news timeline."}}
+const t=[L("<b>"+cal.today.length+"</b> data release(s) today.","Aaj <b>"+cal.today.length+"</b> data release hai."),L("<b>"+cal.week.length+"</b> data release(s) this week. Ask me!","Is hafte <b>"+cal.week.length+"</b> data releases hain. Pucho!"),L("<b>"+cal.next.length+"</b> data release(s) next week.","Agle hafte <b>"+cal.next.length+"</b> data releases hain.")],nm=["Data (Today)","Data (This week)","Data (Next week)"];
+return{key:"p:data"+st.ct,name:nm[st.ct],tip:t[st.ct],chips:L(["What matters most this week?","What happens if CPI is high?","What is the Fed rate?"],["Is hafte sabse zaroori kya hai?","CPI zyada aaye to kya hoga?","Fed ki rate kya hai?"]),ctx:"The user is on the economic Data page, tab: "+nm[st.ct]+"."}}
 function placeTip(){const t=$("#tip"),r=$("#fab").getBoundingClientRect(),right=(r.left+r.width/2)>innerWidth/2;if(r.top<120){t.style.bottom="auto";t.style.top=(r.bottom+8)+"px"}else{t.style.top="auto";t.style.bottom=(innerHeight-r.top+8)+"px"}if(right){t.style.left="auto";t.style.right=Math.max(8,innerWidth-r.right)+"px";t.style.transformOrigin="right bottom"}else{t.style.right="auto";t.style.left=Math.max(8,r.left)+"px";t.style.transformOrigin="left bottom"}}
 function robotTip(){if(!A.length)return;const p=pageInfo(),t=$("#tip"),f=$("#fab");t.innerHTML=p.tip;placeTip();t.classList.remove("show");f.classList.remove("hop");void f.offsetWidth;f.classList.add("hop");setTimeout(()=>t.classList.add("show"),350);clearTimeout(tipTimer);tipTimer=setTimeout(()=>t.classList.remove("show"),7500)}
 function botOpen(){if(!A.length)return;const p=pageInfo();$("#tip").classList.remove("show");
@@ -556,9 +562,9 @@ fab.addEventListener("pointercancel",()=>{d=null;fab.style.animation=""})})();
 /* ---------- data ---------- */
 function fv(v){if("stringValue" in v)return v.stringValue;if("integerValue" in v)return +v.integerValue;if("doubleValue" in v)return v.doubleValue;if("booleanValue" in v)return v.booleanValue;if("arrayValue" in v)return (v.arrayValue.values||[]).map(fv);if("mapValue" in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fv(f[k]);return o}return null}
 function buildCal(e){const td=new Date();td.setHours(0,0,0,0);const D=864e5,mon=+td-((td.getDay()+6)%7)*D;
-const mp=x=>{const dt=new Date(x.date+"T00:00:00"),ds=dt.toLocaleDateString([],{day:"numeric",month:"short"});return{n:x.name,time:dt.toLocaleDateString([],{weekday:"long"}),t2:ds,st:x.st,note:x.note+(x.extra?" \u2022 "+x.extra:""),f:x.latest||"-",p:x.prev||"-",a:ds,d:dt}};
+const mp=x=>{const dt=new Date(x.date+"T00:00:00"),ds=dt.toLocaleDateString([],{day:"numeric",month:"short"});return{n:x.name,time:dt.toLocaleDateString([],{weekday:"long"}),t2:ds,st:x.st,note:x.note+(x.extra?" \u2022 "+x.extra:""),f:x.latest||"-",p:x.prev||"-",a:ds,d:dt,ph:dt<td?"past":+dt===+td?"today":"soon",dd:Math.round((dt-td)/D)}};
 const m=(e.past||[]).concat(e.events||[]).map(mp).sort((a,b)=>a.d-b.d);
-cal={today:m.filter(x=>+x.d===+td),week:m.filter(x=>+x.d>=mon&&+x.d<mon+7*D),next:m.filter(x=>+x.d>=mon+7*D&&+x.d<mon+14*D)}}
+calAll=m;cal={today:m.filter(x=>+x.d===+td),week:m.filter(x=>+x.d>=mon&&+x.d<mon+7*D),next:m.filter(x=>+x.d>=mon+7*D&&+x.d<mon+14*D)}}
 const mapNews=n=>({id:n.id,ts:n.ts,t:n.title,orig:n.orig||"",m:Math.max(0,Math.round((Date.now()-new Date(n.ts))/60000)),imp:n.importance>=3?"High":n.importance===2?"Medium":"Low",type:n.sentiment==="bear"?"bear":"bull",s:n.summary,long:n.detail,mm:n.market_move||"",impact:n.impact,mood:n.mood,focus:n.focus,sc:n.scenario,src:(n.sources||[]).join(", "),link:n.link||""});
 function ingest(d){A=d.prices||[];news=(d.news||[]).map(mapNews).filter(n=>n.m<7*1440).sort((a,b)=>a.m-b.m);st.updated=d.updatedAt;buildCal(d.econ||{});st.rate=(d.econ&&d.econ.rate)||""}
 async function load(){try{const r=await fetch(FS);if(!r.ok)throw new Error(r.status);const j=await r.json(),d={};for(const k in j.fields)d[k]=fv(j.fields[k]);
