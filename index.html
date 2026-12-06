@@ -444,7 +444,12 @@ async function pushNote(n){const o={body:n.s,tag:n.id,data:{id:n.id}};try{const 
 function notify(fresh){if(cfg.notif==="off"||!("Notification" in window)||Notification.permission!=="granted")return;
 fresh.filter(n=>cfg.notif==="all"||n.imp==="High").slice(0,3).forEach(pushNote)}
 /* ---------- AI chat ---------- */
-function allCtx(){return "NEWS:\n"+news.slice(0,25).map(n=>"- "+n.t+": "+n.s+" ("+n.impact+")").join("\n")+"\nECONOMIC DATA THIS WEEK:\n"+cal.week.map(e=>"- "+e.n+" "+e.time+" latest "+e.f+" previous "+e.p).join("\n")+"\nPRICES:\n"+A.map(a=>"- "+a.n+" "+fmt(a.v)+" ("+a.c+"%)").join("\n")}
+const APP_HELP="ABOUT THIS APP: Market News has 3 tabs. MARKET: watchlist of assets with price, % change and charts (1W/1M); tap an asset to change the big chart; drag on the chart to see exact values. NEWS: stories from CNBC, Bloomberg, Investing.com and MarketWatch, rewritten in Roman Urdu with a Bullish/Bearish tag, impact, mood and scenario; filters (All, Bullish, Bearish, High impact, Saved), search, bookmark to save a story, share; stories older than 7 days are removed automatically; the Market sentiment bar shows the bullish vs bearish share of the last 24h. DATA: US economic releases (CPI, PPI, jobs report, retail sales, jobless claims, GDP) with latest and previous values and the Fed funds rate, in Today / This week / Next week tabs. SETTINGS (sliders icon): theme, text size, notifications, AI reply language, Gemini key. The draggable robot is this AI assistant. Analyst forecast numbers are not available in the app. Impact, mood and scenario are AI estimates, not advice.";
+function allCtx(){
+const E=a=>a.map(e=>"- "+e.time+" "+e.t2+": "+e.n+" | latest "+e.f+" | previous "+e.p).join("\n")||"none";
+const P=A.map(a=>{const sp=a.spark||[],w=sp.length>7?((sp[sp.length-1]/sp[sp.length-8]-1)*100).toFixed(2):"n/a",m=sp.length>1?((sp[sp.length-1]/sp[0]-1)*100).toFixed(2):"n/a";return "- "+a.n+" ("+a.s+"): "+fmt(a.v)+", today "+(a.c>=0?"+":"")+a.c+"%, 7-day "+w+"%, 30-day "+m+"%"}).join("\n");
+const N=news.slice(0,40).map(n=>"- ["+n.imp+" impact, "+(n.type==="bull"?"Bullish":"Bearish")+"] "+clock(n.m)+" ("+ago(n.m)+") "+n.t+": "+n.s+(n.mm?" | Market move in story: "+n.mm:"")+" (Source: "+n.src+")").join("\n");
+return "NOW: "+new Date().toLocaleString()+"\nDATA LAST UPDATED BY SERVER: "+(st.updated?new Date(st.updated).toLocaleString():"unknown")+" (the server refreshes about every 15 minutes, so prices are near-live, not tick-by-tick; when quoting a price always say 'as of' that time)\nPRICES (watchlist):\n"+P+"\nFED FUNDS RATE: "+(st.rate||"n/a")+"\nNEWS (last 7 days, newest first):\n"+N+"\nECONOMIC DATA TODAY:\n"+E(cal.today)+"\nTHIS WEEK:\n"+E(cal.week)+"\nNEXT WEEK:\n"+E(cal.next)+"\nSAVED STORIES: "+(Object.values(saved).map(x=>x.t).join("; ")||"none")+"\n\n"+APP_HELP}
 const GEN=["Summarize in 3 points","Bull vs bear case","Explain like I'm new","What are the risks?"];
 const coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 const hm=t=>new Date(t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
@@ -502,7 +507,7 @@ const out=bubble("a","");out.innerHTML=TY;
 const ac=new AbortController();st.abort=ac;setBusy(true);setBot(true);
 const L=cfg.lang==="en"?"English":"Roman Urdu (Urdu written in English letters)";
 const D=cfg.depth==="long"?"Give a thorough answer in about 150-250 words, organised with short paragraphs or bullets.":"Keep the answer short: at most about 80 words.";
-const sys="You are a friendly, precise market news analyst inside a news app. Reply in "+L+", in clear simple words; use **bold** for key terms and '- ' bullets when listing. "+D+" The CONTEXT says which page, story or data the user is looking at: if the question is about it, answer from it. If the question is about something else, answer that directly. Never invent numbers or facts that are not in the context; if you do not know, say so. Everything is an estimate, not financial advice. Finish every answer with one new last line in exactly this format: FOLLOWUPS: first follow-up question | second follow-up question | third follow-up question (three short questions the user might ask next, same language as your answer, no numbering).\n\nCONTEXT:\n"+st.chat.ctx;
+const sys="You are a friendly, precise market news analyst inside a news app. Reply in "+L+", in clear simple words; use **bold** for key terms and '- ' bullets when listing. "+D+" The CONTEXT contains this app's live data (PRICES, NEWS, ECONOMIC DATA, FED RATE) and which page, story or data the user is looking at. For any question about prices, news or economic data, answer from the CONTEXT and quote the exact numbers, saying 'as of' the last-updated time. If an asset or story is not in the CONTEXT, say it is not in the app's data instead of guessing. You can also explain how to use the app's features. If the question is about something else, answer that directly. Never invent numbers or facts that are not in the context; if you do not know, say so. Everything is an estimate, not financial advice. Finish every answer with one new last line in exactly this format: FOLLOWUPS: first follow-up question | second follow-up question | third follow-up question (three short questions the user might ask next, same language as your answer, no numbering).\n\nCONTEXT:\n"+st.chat.ctx;
 const strip=t=>t.replace(/\n?\s*FOLLOWUPS:[\s\S]*$/i,"").trim();
 let full="",msg="",needKey=false,stopped=false;
 try{
@@ -512,10 +517,12 @@ if(r.status===400||r.status===403){try{localStorage.removeItem("gk")}catch(e){}m
 else if(r.status===429)msg="Free limit reached. Please wait a minute and try again.";
 else if(!r.ok)msg="Google's server had a problem ("+r.status+"). Please try again.";
 else{const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
-for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
-while((i=buf.indexOf("\n\n"))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const line=chunk.split("\n").find(l=>l.startsWith("data:"));if(!line)continue;
+const eat=chunk=>{const line=chunk.split("\n").find(l=>l.startsWith("data:"));if(!line)return;
 try{const j=JSON.parse(line.slice(5)),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||"").join("");
-if(t){full+=t;out.classList.add("f");out.innerHTML=md(strip(full));scrollEnd()}}catch(e){}}}}
+if(t){full+=t;out.classList.add("f");out.innerHTML=md(strip(full));scrollEnd()}}catch(e){}};
+for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true}).replace(/\r/g,"");let i;
+while((i=buf.indexOf("\n\n"))>=0){eat(buf.slice(0,i));buf=buf.slice(i+2)}}
+if(buf.trim())eat(buf)}
 }catch(err){if(err&&err.name==="AbortError")stopped=true;else msg="Network problem. Please try again."}
 setBusy(false);setBot(false);st.abort=null;
 const clean=strip(full);
