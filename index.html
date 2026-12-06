@@ -222,15 +222,16 @@ body.talk .mouth{animation:talk .22s infinite alternate}
 .shh .x{display:grid;place-items:center}
 
 [hidden]{display:none!important}
-.inp{align-items:flex-end}
-.inp textarea{flex:1;min-width:0;resize:none;max-height:120px;border:1px solid var(--stroke);background:var(--glass2);color:var(--text);border-radius:24px;padding:13px 18px;font-size:15px;line-height:1.4;font-family:inherit;outline:none;overflow-y:auto;transition:border-color .2s,box-shadow .2s}
+.inp{align-items:flex-end;gap:8px;padding-top:2px}
+.inp textarea{flex:1;min-width:0;resize:none;height:48px;min-height:48px;max-height:120px;scrollbar-width:none;border:1px solid var(--stroke);background:var(--glass2);color:var(--text);border-radius:24px;padding:13px 18px;font-size:15px;line-height:1.4;font-family:inherit;outline:none;overflow-y:hidden;transition:border-color .2s,box-shadow .2s}
+.inp textarea::-webkit-scrollbar{display:none}
 .inp textarea:focus{border-color:var(--b1);box-shadow:0 0 0 4px rgba(76,111,255,.15)}
 .mic{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass2);color:var(--text);display:grid;place-items:center;cursor:pointer}
 .mic.on{background:var(--down);color:#fff;border-color:transparent;animation:pulse 1s infinite}
 .send.stop{background:var(--down);box-shadow:0 8px 20px rgba(240,72,31,.4)}
 .send{flex:0 0 auto}
-.ctl{display:flex;gap:8px;padding:2px 18px 4px;overflow-x:auto;scrollbar-width:none}.ctl::-webkit-scrollbar{display:none}
-.ctl .opts{flex:1 1 0;min-width:0}.opts.mini button{padding:6px 8px;font-size:12px}
+.ctl{display:flex;gap:8px;padding:0 18px 8px}
+.tg{border:1px solid var(--stroke);background:var(--glass);color:var(--muted);border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}.tg b{color:var(--text);font-weight:800}
 .sd{position:absolute;right:22px;bottom:178px;width:38px;height:38px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass2);color:var(--text);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:all .25s;z-index:3}
 .sd.show{opacity:1;pointer-events:auto;transform:none}
 .sh.full{height:100vh;border-radius:0}
@@ -450,10 +451,10 @@ const hm=t=>new Date(t||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute
 const TY='<span class="ty"><span></span><span></span><span></span></span>';
 const setBot=on=>document.body.classList.toggle("talk",on);
 function scrollEnd(force){const m=$("#msgs");if(force||m.scrollHeight-m.scrollTop-m.clientHeight<170)m.scrollTop=m.scrollHeight}
-function grow(){const q=$("#q");q.style.height="auto";q.style.height=Math.min(q.scrollHeight,120)+"px"}
+function grow(){const q=$("#q");q.style.height="48px";const h=q.scrollHeight;q.style.height=Math.min(Math.max(h,48),120)+"px";q.style.overflowY=h>120?"auto":"hidden"}
 function updSend(){$("#go").disabled=!st.busy&&!$("#q").value.trim()}
 function setBusy(on){st.busy=on;const g=$("#go");g.classList.toggle("stop",on);g.innerHTML=on?"&#9632;":"&#10148;";updSend()}
-function renderCtl(){const m=h=>h.replace('class="opts"','class="opts mini"');$("#ctl").innerHTML=m(OPT("depth",["Brief","Detailed"],["short","long"]))+m(OPT("lang",["Roman Urdu","English"],["ur","en"]))}
+function renderCtl(){$("#ctl").innerHTML=`<button class="tg press" data-tg="depth">Answer: <b>${cfg.depth==="long"?"Detailed":"Brief"}</b></button><button class="tg press" data-tg="lang">Language: <b>${cfg.lang==="en"?"English":"Roman Urdu"}</b></button>`}
 function bubble(c,t,time){const m=$("#msgs"),d=document.createElement("div");d.className="b "+c;if(t)d.textContent=t;if(c==="u"){const tm=document.createElement("div");tm.className="bt";tm.textContent=hm(time);d.appendChild(tm)}m.appendChild(d);scrollEnd(true);return d}
 function md(t){let s=esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[\*\-]\s+(.+)$/gm,"<li>$1</li>");s=s.replace(/(?:<li>.*<\/li>\n?)+/g,m=>"<ul>"+m.replace(/\n/g,"")+"</ul>");return s.replace(/\n/g,"<br>")}
 function finishAI(d,text,time,last){d.classList.add("f");d.dataset.raw=text;d.innerHTML=md(text)+`<div class="acts"><button data-copy="1">${ic("copy")}Copy</button>${last?`<button data-regen="1">${ic("refresh")}Regenerate</button>`:""}<span class="bt">${hm(time)}</span></div>`}
@@ -463,14 +464,14 @@ st.chat={key:key||"x",ctx:ctx,msgs:LS.get("chat:"+(key||"x"),[])};
 $("#shT").textContent=title;$("#msgs").innerHTML=html;
 st.chat.msgs.forEach((m,i)=>{if(m.role==="user")bubble("u",m.content,m.t);else{const d=bubble("a","");finishAI(d,m.content,m.t,i===st.chat.msgs.length-1)}});
 $("#chips").innerHTML=chips.concat(GEN).map(x=>`<button class="chip press">${esc(x)}</button>`).join("");
-renderCtl();grow();updSend();
+renderCtl();$("#chips").hidden=st.chat.msgs.length>0;grow();updSend();
 $("#scrim").classList.add("open");$("#sheet").classList.add("open");document.body.style.overflow="hidden";
-requestAnimationFrame(()=>scrollEnd(true))}
+requestAnimationFrame(()=>{scrollEnd(true);grow()})}
 function closeSheet(){if(st.abort)st.abort.abort();$("#scrim").classList.remove("open");$("#sheet").classList.remove("open");document.body.style.overflow=""}
 $("#scrim").onclick=()=>{closeSheet();closeSettings()};$("#shX").onclick=closeSheet;
 $("#exp").onclick=()=>$("#sheet .sh").classList.toggle("full");
-$("#clr").onclick=()=>{if(!st.chat)return;if(st.abort)st.abort.abort();LS.set("chat:"+st.chat.key,[]);st.chat.msgs=[];$("#msgs").innerHTML=welcome(pageInfo().name)};
-$("#ctl").addEventListener("click",e=>{const b=e.target.closest(".opts button");if(!b)return;cfg[b.parentElement.dataset.o]=b.dataset.v;saveCfg();renderCtl()});
+$("#clr").onclick=()=>{if(!st.chat)return;if(st.abort)st.abort.abort();LS.set("chat:"+st.chat.key,[]);st.chat.msgs=[];$("#chips").hidden=false;$("#msgs").innerHTML=welcome(pageInfo().name)};
+$("#ctl").addEventListener("click",e=>{const b=e.target.closest("[data-tg]");if(!b)return;const k=b.dataset.tg;cfg[k]=k==="depth"?(cfg.depth==="long"?"short":"long"):(cfg.lang==="en"?"ur":"en");saveCfg();renderCtl()});
 $("#chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c)ask(c.textContent)});
 $("#msgs").addEventListener("click",e=>{
 const c=e.target.closest("[data-copy]");if(c){try{navigator.clipboard.writeText(c.closest(".b").dataset.raw);toast("Copied")}catch(err){}return}
@@ -496,7 +497,7 @@ let key="";try{key=localStorage.getItem("gk")||""}catch(e){}
 document.querySelectorAll(".fus,[data-regen]").forEach(x=>x.remove());
 if(!isRegen)bubble("u",q,Date.now());
 if(!key){keyForm();return}
-if(!isRegen)st.chat.msgs.push({role:"user",content:q,t:Date.now()});
+if(!isRegen)st.chat.msgs.push({role:"user",content:q,t:Date.now()});$("#chips").hidden=true;
 const out=bubble("a","");out.innerHTML=TY;
 const ac=new AbortController();st.abort=ac;setBusy(true);setBot(true);
 const L=cfg.lang==="en"?"English":"Roman Urdu (Urdu written in English letters)";
