@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#4c6fff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Market News">
 <title>Market News</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
@@ -269,6 +274,8 @@ body.talk .mouth{animation:talk .22s infinite alternate}
 "use strict";
 const FS="https://firestore.googleapis.com/v1/projects/market-news-4b872/databases/(default)/documents/public/latest";
 const GM="gemini-3.5-flash-lite";
+const VAPID_PUB="BIvwXQBC8cqKfIbDXVKB3TwSYCEAswELYPL81hB0yiP-g5rOVq_ZPkB9fFBTkyNl-B3_ZATGKsSDmOMMzkvnWII";
+const FSB="https://firestore.googleapis.com/v1/projects/market-news-4b872/databases/(default)/documents";
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cfg=Object.assign({theme:"auto",size:1,notif:"off",lang:"ur",depth:"short"},LS.get("cfg",{}));
@@ -420,7 +427,9 @@ function settingsHtml(){return `
 <div class="srow glass"><b>Theme</b><small>Auto follows your phone or computer setting.</small>${OPT("theme",["Auto","Light","Dark"],["auto","light","dark"])}</div>
 <div class="srow glass"><b>Text size</b><small>Changes the size of news text.</small>${OPT("size",["Small","Medium","Large"],[0,1,2])}</div></div>
 <div class="sg"><h4>Notifications</h4>
-<div class="srow glass"><b>New story alerts</b><small>Alerts appear while the app is open or running in the background. Fully-closed push alerts will come with the Android app.</small>${OPT("notif",["Off","All news","High impact"],["off","all","high"])}</div></div>
+<div class="srow glass"><b>New story alerts</b><small>Get a phone alert when new stories arrive, even when the app is closed. On iPhone, first add the app to your Home Screen.</small>${OPT("notif",["Off","All news","High impact"],["off","all","high"])}</div></div>
+<div class="sg"><h4>Install on phone</h4>
+<div class="srow glass"><b>Add to Home Screen</b><small>Open this page in Chrome (Android) or Safari (iPhone) and use the browser menu: Install app / Add to Home Screen. It then opens like a normal app with its own icon.</small>${dip?'<button class="btn" id="inst">Install app</button>':""}</div></div>
 <div class="sg"><h4>AI assistant</h4>
 <div class="srow glass"><b>Reply language</b><small>Language the AI uses to answer you.</small>${OPT("lang",["Roman Urdu","English"],["ur","en"])}</div>
 <div class="srow glass"><b>Gemini API key</b><small>Status: ${hasKey()?"saved on this device":"not set"}. The key stays in this browser only and is never uploaded.</small><div class="krow"><input id="gkset" type="password" placeholder="${hasKey()?"Paste a new key to replace":"Paste your key (AIza...)"}"><button class="btn" id="gksv">Save</button></div>${hasKey()?'<div style="margin-top:8px"><button class="btn g" id="gkrm">Remove key</button></div>':""}</div>
@@ -431,23 +440,33 @@ function settingsHtml(){return `
 function openSettings(){$("#setBody").innerHTML=settingsHtml();$("#scrim").classList.add("open","s2");$("#sheet2").classList.add("open");document.body.style.overflow="hidden"}
 function closeSettings(){$("#scrim").classList.remove("open","s2");$("#sheet2").classList.remove("open");document.body.style.overflow=""}
 $("#set2X").onclick=closeSettings;
-async function setNotif(v){
-if(v==="off"){cfg.notif="off";return}
-if(!("Notification" in window)){toast("Notifications are not supported in this browser");cfg.notif="off";return}
-let p=Notification.permission;if(p!=="granted")p=await Notification.requestPermission();
-if(p!=="granted"){toast("Notifications are blocked in browser settings");cfg.notif="off";return}
-cfg.notif=v;regSW();toast("Notifications on")}
 $("#setBody").addEventListener("click",async e=>{
 const b=e.target.closest(".opts button");
 if(b){const k=b.parentElement.dataset.o,raw=b.dataset.v;if(k==="notif")await setNotif(raw);else cfg[k]=(k==="size")?+raw:raw;saveCfg();applyCfg();$("#setBody").innerHTML=settingsHtml();if(k==="size"||k==="theme")render();return}
+if(e.target.id==="inst"&&dip){dip.prompt();dip=null;$("#setBody").innerHTML=settingsHtml();return}
 if(e.target.id==="gksv"){const v=$("#gkset").value.trim();if(v){try{localStorage.setItem("gk",v);toast("Key saved")}catch(err){toast("Could not save key")}$("#setBody").innerHTML=settingsHtml()}return}
 if(e.target.id==="gkrm"){try{localStorage.removeItem("gk")}catch(err){}toast("Key removed");$("#setBody").innerHTML=settingsHtml();return}
 if(e.target.id==="rsd"){read=new Set();saved={};LS.set("read",[]);LS.set("saved",{});toast("Cleared");render()}});
-/* ---------- notifications ---------- */
+/* ---------- notifications (Web Push) ---------- */
 function regSW(){if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}
-async function pushNote(n){const o={body:n.s,tag:n.id,data:{id:n.id}};try{const reg=("serviceWorker" in navigator)&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(n.t,o);else new Notification(n.t,o)}catch(e){}}
-function notify(fresh){if(cfg.notif==="off"||!("Notification" in window)||Notification.permission!=="granted")return;
-fresh.filter(n=>cfg.notif==="all"||n.imp==="High").slice(0,3).forEach(pushNote)}
+function b64u(s){const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function saveSub(sub,pref){const j=sub.toJSON(),h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(j.endpoint)),id=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const body={fields:{endpoint:{stringValue:j.endpoint},p256dh:{stringValue:j.keys.p256dh},auth:{stringValue:j.keys.auth},pref:{stringValue:pref},t:{stringValue:new Date().toISOString()}}};
+const r=await fetch(FSB+"/subs/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("save failed ("+r.status+")")}
+async function setNotif(v){
+if(v==="off"){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}cfg.notif="off";return}
+if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("Alerts are not supported here. On iPhone, add the app to your Home Screen first.");cfg.notif="off";return}
+try{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+if(p!=="granted"){toast("Notifications are blocked in browser settings");cfg.notif="off";return}
+const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+await saveSub(sub,v);cfg.notif=v;toast("Alerts are on")}catch(e){cfg.notif="off";toast("Could not enable alerts: "+(e.message||e))}}
+async function syncSub(){if(cfg.notif==="off"||!("serviceWorker" in navigator)||!("PushManager" in window)||Notification.permission!=="granted")return;
+try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await saveSub(sub,cfg.notif)}catch(e){}}
+let pendingOpen=new URLSearchParams(location.search).get("n");
+function openNews(id){st.tab="news";st.detail={k:"n",id};window.scrollTo(0,0);render()}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.n)openNews(e.data.n)});
+let dip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e});
 /* ---------- AI chat ---------- */
 const APP_HELP="ABOUT THIS APP: Market News has 3 tabs. MARKET: watchlist of assets with price, % change and charts (1W/1M); tap an asset to change the big chart; drag on the chart to see exact values. NEWS: stories from CNBC, Bloomberg, Investing.com and MarketWatch, rewritten in Roman Urdu with a Bullish/Bearish tag, impact, mood and scenario; filters (All, Bullish, Bearish, High impact, Saved), search, bookmark to save a story, share; stories older than 7 days are removed automatically; the Market sentiment bar shows the bullish vs bearish share of the last 24h. DATA: US economic releases (CPI, PPI, jobs report, retail sales, jobless claims, GDP) with latest and previous values and the Fed funds rate, in Today / This week / Next week tabs. SETTINGS (sliders icon): theme, text size, notifications, AI reply language, Gemini key. The draggable robot is this AI assistant. Analyst forecast numbers are not available in the app. Impact, mood and scenario are AI estimates, not advice.";
 function allCtx(){
@@ -569,12 +588,13 @@ const mapNews=n=>({id:n.id,ts:n.ts,t:n.title,orig:n.orig||"",m:Math.max(0,Math.r
 function ingest(d){A=d.prices||[];news=(d.news||[]).map(mapNews).filter(n=>n.m<7*1440).sort((a,b)=>a.m-b.m);st.updated=d.updatedAt;buildCal(d.econ||{});st.rate=(d.econ&&d.econ.rate)||""}
 async function load(){try{const r=await fetch(FS);if(!r.ok)throw new Error(r.status);const j=await r.json(),d={};for(const k in j.fields)d[k]=fv(j.fields[k]);
 const prev=new Set(news.map(n=>n.id));ingest(d);LS.set("cache",d);st.err=null;
-if(prev.size){const fresh=news.filter(n=>!prev.has(n.id));if(fresh.length){toast(fresh.length+" new "+(fresh.length===1?"story":"stories"));notify(fresh)}}
+if(prev.size){const fresh=news.filter(n=>!prev.has(n.id));if(fresh.length)toast(fresh.length+" new "+(fresh.length===1?"story":"stories"))}
+if(pendingOpen&&news.find(n=>n.id===pendingOpen)){const id=pendingOpen;pendingOpen=null;try{history.replaceState(null,"",location.pathname)}catch(e){}openNews(id);return}
 }catch(e){if(!A.length)st.err="Couldn't load data. Check your internet connection."}
 render()}
 setInterval(()=>{if(!document.hidden)load()},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
-applyCfg();if(cfg.notif!=="off")regSW();
+applyCfg();regSW();syncSub();
 $("#botSlot").innerHTML=botSvg();$("#miniBot").innerHTML=botSvg();
 const cached=LS.get("cache",null);if(cached){try{ingest(cached)}catch(e){}}
 render();load();

@@ -23,6 +23,8 @@ ASSETS = [
     ("Dollar Index", "DXY", "DX-Y.NYB"), ("Bitcoin", "BTC", "BTC-USD"),
 ]
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+APP_URL = "https://mahdioutreach-hash.github.io/market-news-app/"
+VAPID_SUB = os.environ.get("VAPID_SUB", "mailto:admin@mahdioutreach-hash.github.io")
 MAX_NEW = 30      # ek run mein AI ko zyada se zyada itni nayi khabrein
 KEEP_NEWS = 120   # Firestore mein itni khabrein rakho
 KEEP_DAYS = 7
@@ -230,10 +232,54 @@ def get_econ():
     return {"events": events, "past": past, "rate": rate, "at": datetime.now(timezone.utc).isoformat()}
 
 
+def send_push(db, fresh):
+    """Nayi khabron par phone notifications (Web Push). Subscribers Firestore ke `subs` mein hote hain."""
+    key = os.environ.get("VAPID_PRIVATE_KEY")
+    if not key or not fresh:
+        return
+    try:
+        from pywebpush import webpush, WebPushException
+    except Exception as e:
+        print("pywebpush missing", e)
+        return
+    now = datetime.now(timezone.utc)
+    items = [n for n in fresh if now - datetime.fromisoformat(n["ts"]) < timedelta(hours=6)]
+    if not items:
+        return
+    subs = list(db.collection("subs").limit(500).stream())
+    sent = dead = 0
+    for d in subs:
+        s = d.to_dict() or {}
+        mine = [n for n in items if s.get("pref", "all") == "all" or n.get("importance", 1) >= 3]
+        if not mine or not s.get("endpoint"):
+            continue
+        if len(mine) <= 3:
+            payloads = [{"title": n["title"], "body": (n.get("summary") or "")[:140], "n": n["id"], "tag": n["id"]} for n in mine]
+        else:
+            payloads = [{"title": f"{len(mine)} new stories", "body": mine[0]["title"], "tag": "batch"}]
+        info = {"endpoint": s["endpoint"], "keys": {"p256dh": s.get("p256dh", ""), "auth": s.get("auth", "")}}
+        for p in payloads:
+            try:
+                webpush(info, json.dumps(p), vapid_private_key=key, vapid_claims={"sub": VAPID_SUB}, ttl=3600)
+                sent += 1
+            except WebPushException as e:
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                if code in (404, 410):
+                    d.reference.delete()
+                    dead += 1
+                    break
+                print("push fail", code)
+            except Exception as e:
+                print("push error", e)
+                break
+    print(f"push: {sent} sent, {dead} expired removed, {len(subs)} subscribers")
+
+
 def main():
     cred = credentials.Certificate(json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"]))
     firebase_admin.initialize_app(cred)
-    ref = firestore.client().collection("public").document("latest")
+    db = firestore.client()
+    ref = db.collection("public").document("latest")
     snap = ref.get()
     old = snap.to_dict() if snap.exists else {}
 
@@ -251,6 +297,7 @@ def main():
     items = get_items()
     new_items = [i for i in items if i["link"] not in set(seen)][:MAX_NEW]
     news = list(old.get("news", []))
+    fresh = []
     if new_items:
         with ThreadPoolExecutor(8) as ex:
             for it, t in zip(new_items, ex.map(lambda i: get_article(i["link"]), new_items)):
@@ -260,7 +307,8 @@ def main():
             grp = [i for i in new_items if i["source"] == src]
             print(f"  {src}: {sum(1 for i in grp if i.get('text'))} of {len(grp)} poora article mila")
         try:
-            news = analyze(new_items) + news
+            fresh = analyze(new_items)
+            news = fresh + news
             seen = (seen + [i["link"] for i in new_items])[-800:]
         except Exception as e:
             print("gemini fail", e)
@@ -275,6 +323,10 @@ def main():
     ref.set({"updatedAt": datetime.now(timezone.utc).isoformat(),
              "prices": prices, "news": news, "seen": seen, "econ": econ})
     print(f"ok: {len(prices)} prices, {len(news)} news, {len(new_items)} new items")
+    try:
+        send_push(db, fresh)
+    except Exception as e:
+        print("push step failed", e)
 
 
 if __name__ == "__main__":

@@ -3,3 +3,4 @@ requests
 curl_cffi
 firebase-admin
 trafilatura
+pywebpush
