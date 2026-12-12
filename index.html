@@ -12,16 +12,16 @@
 <title>Market News</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f1f3fb;--text:#0b1020;--muted:#667089;--glass:rgba(255,255,255,.74);--glass2:rgba(255,255,255,.92);--stroke:rgba(25,35,80,.09);--soft:rgba(25,35,80,.06);
+--bg:#f1f3fb;--text:#0b1020;--muted:#667089;--glass:rgba(255,255,255,.9);--glass2:rgba(255,255,255,.92);--stroke:rgba(25,35,80,.09);--soft:rgba(25,35,80,.06);
 --up:#00a862;--down:#f0481f;--upbg:rgba(0,168,98,.13);--downbg:rgba(240,72,31,.12);--warn:#b26b00;--warnbg:rgba(255,179,64,.2);
 --b1:#4c6fff;--b2:#9a5bff;--b3:#13d1c0;--shadow:0 12px 34px rgba(35,50,120,.13);--blob:.5;--bothead:#101114;--botface:#2b2e35;--eye:#18e06a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04060d;--text:#eef1ff;--muted:#8e97b5;--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.11);--stroke:rgba(255,255,255,.11);--soft:rgba(255,255,255,.07);--up:#2ee59d;--down:#ff6b4a;--upbg:rgba(46,229,157,.14);--downbg:rgba(255,107,74,.15);--warn:#ffb340;--warnbg:rgba(255,179,64,.16);--shadow:0 14px 44px rgba(0,0,0,.55);--blob:.34;--bothead:#f1f2f4;--botface:#16181c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#04060d;--text:#eef1ff;--muted:#8e97b5;--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.11);--stroke:rgba(255,255,255,.11);--soft:rgba(255,255,255,.07);--up:#2ee59d;--down:#ff6b4a;--upbg:rgba(46,229,157,.14);--downbg:rgba(255,107,74,.15);--warn:#ffb340;--warnbg:rgba(255,179,64,.16);--shadow:0 14px 44px rgba(0,0,0,.55);--blob:.34;--bothead:#f1f2f4;--botface:#16181c;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#04060d;--text:#eef1ff;--muted:#8e97b5;--glass:rgba(30,36,64,.72);--glass2:rgba(255,255,255,.11);--stroke:rgba(255,255,255,.11);--soft:rgba(255,255,255,.07);--up:#2ee59d;--down:#ff6b4a;--upbg:rgba(46,229,157,.14);--downbg:rgba(255,107,74,.15);--warn:#ffb340;--warnbg:rgba(255,179,64,.16);--shadow:0 14px 44px rgba(0,0,0,.55);--blob:.34;--bothead:#f1f2f4;--botface:#16181c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#04060d;--text:#eef1ff;--muted:#8e97b5;--glass:rgba(30,36,64,.72);--glass2:rgba(255,255,255,.11);--stroke:rgba(255,255,255,.11);--soft:rgba(255,255,255,.07);--up:#2ee59d;--down:#ff6b4a;--upbg:rgba(46,229,157,.14);--downbg:rgba(255,107,74,.15);--warn:#ffb340;--warnbg:rgba(255,179,64,.16);--shadow:0 14px 44px rgba(0,0,0,.55);--blob:.34;--bothead:#f1f2f4;--botface:#16181c;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"SF Pro Display","Inter",Roboto,"Segoe UI",system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.bg i{position:absolute;border-radius:50%;opacity:var(--blob);will-change:transform;background-image:radial-gradient(closest-side,currentColor,transparent);animation:float 26s ease-in-out infinite}
+.bg i{position:absolute;border-radius:50%;opacity:var(--blob);background-image:radial-gradient(closest-side,currentColor,transparent);}
 .bg i:nth-child(1){width:480px;height:480px;color:var(--b1);top:-90px;left:-80px}
 .bg i:nth-child(2){width:440px;height:440px;color:var(--b2);top:30%;right:-120px;animation-delay:-7s}
 .bg i:nth-child(3){width:460px;height:460px;color:var(--b3);bottom:-120px;left:10%;animation-delay:-13s}
@@ -48,7 +48,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"
 .noanim .ln,.noanim .sp path{animation:none!important;stroke-dashoffset:0!important}
 .noanim .ar{animation:none!important;opacity:1!important}
 .up{color:var(--up)}.down{color:var(--down)}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--stroke);border-radius:22px;box-shadow:var(--shadow)}
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;box-shadow:var(--shadow)}
 .press{position:relative;overflow:hidden;cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
 @media (hover:hover){.press:hover{box-shadow:0 14px 38px rgba(35,50,120,.2)}}
 .press:active{transform:scale(.975)}
@@ -110,7 +110,7 @@ h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:line
 .nc .mm{color:var(--text);background:var(--soft);padding:9px 12px;border-radius:12px;font-size:13px}
 .srcl{font-size:12px;color:var(--muted);margin-left:4px}
 .dtop{display:flex;align-items:center;gap:12px;padding:22px 0 14px;font-weight:700;color:var(--muted)}
-.bk{width:42px;height:42px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass);color:var(--text);display:grid;place-items:center;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.bk{width:42px;height:42px;border-radius:50%;border:1px solid var(--stroke);background:var(--glass);color:var(--text);display:grid;place-items:center;}
 .dh{padding:20px 18px 18px;position:relative;overflow:hidden;margin-bottom:12px;border-radius:28px}
 .dh:before{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 90% -20%,var(--upbg),transparent 70%);pointer-events:none}
 .dh.bear:before{background:radial-gradient(90% 80% at 90% -20%,var(--downbg),transparent 70%)}
@@ -129,7 +129,7 @@ h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:line
 .hint{font-size:13px;color:var(--muted);text-align:center;padding:8px 14px 0}
 .sb{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;margin-right:4px}.sb.past{background:var(--upbg);color:var(--up)}.sb.today{background:var(--warnbg);color:var(--warn)}.sb.soon{background:var(--soft);color:var(--muted)}
 .rt{position:relative;overflow:hidden;border-radius:26px;padding:20px 20px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2) 60%,#d45bff);box-shadow:0 18px 40px rgba(110,90,255,.4);margin:2px 0 12px}
-.rt:after{content:"";position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:sweep 4.5s ease-in-out infinite}
+.rt:after{content:"";position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);display:none}
 .rt small{display:block;opacity:.85;font-size:12.5px;font-weight:600;margin-bottom:2px}
 .rt b{font-size:30px;font-weight:800;letter-spacing:-.8px}
 .ec{display:flex;gap:14px;padding:14px;margin-bottom:12px;border-radius:22px}
@@ -148,7 +148,7 @@ h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:line
 .sk.big{height:230px;border-radius:28px}
 .note{font-size:11px;color:var(--muted);text-align:center;margin:26px 0 0}
 nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;pointer-events:none}
-.dock{pointer-events:auto;position:relative;display:flex;width:min(92%,400px);margin:0 auto;padding:6px;border-radius:30px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--stroke);box-shadow:0 16px 44px rgba(20,30,90,.28)}
+.dock{pointer-events:auto;position:relative;display:flex;width:min(92%,400px);margin:0 auto;padding:6px;border-radius:30px;background:var(--glass);border:1px solid var(--stroke);box-shadow:0 16px 44px rgba(20,30,90,.28)}
 .dock .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/3);border-radius:24px;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 8px 22px rgba(100,95,255,.5);transition:transform .5s cubic-bezier(.3,1.25,.4,1)}
 .dock button{flex:1;z-index:1;border:0;background:none;color:var(--muted);padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;cursor:pointer;transition:color .3s;border-radius:24px}
 .dock button.on{color:#fff}.dock button.on .ic{animation:bounce .55s ease}
@@ -162,7 +162,7 @@ nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,
 .shh{display:flex;align-items:center;gap:12px;padding:8px 18px 12px;position:relative}
 .shh h3{margin:0;flex:1;font-size:15.5px}
 .x{border:0;background:var(--soft);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
-.mini{width:42px;height:42px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(24,224,106,.5))}
+.mini{width:42px;height:42px;flex:0 0 auto;}
 .msgs{flex:1;min-height:0;overscroll-behavior:contain;overflow-y:auto;padding:4px 18px 8px;position:relative}
 .welcome{padding:16px;border-radius:20px;font-size:14.5px;line-height:1.55}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -178,14 +178,14 @@ nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,
 .send:active{transform:scale(.88)}.send:disabled{opacity:.5}
 .bot{width:100%;height:100%;overflow:visible;display:block}
 .bot .head{fill:var(--bothead)}.bot .face{fill:var(--botface)}.bot .ear{fill:var(--up)}.bot .stem{stroke:var(--bothead);stroke-width:2.4;stroke-linecap:round}.bot .tipc{fill:var(--eye);animation:pulse 1.4s infinite}
-.bot .eye{fill:var(--eye);transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite;filter:drop-shadow(0 0 3px var(--eye))}
+.bot .eye{fill:var(--eye);transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
 .bot .mouth{fill:var(--eye);transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes talk{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(2.8) scaleX(.8)}}
 @keyframes hop{0%{transform:none}30%{transform:translateY(-18px) rotate(-7deg)}60%{transform:translateY(0) rotate(5deg)}100%{transform:none}}
-.fab{will-change:transform;position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
-.fab:before{content:"";position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(24,224,106,.4),transparent 65%);animation:glow 2.4s ease-in-out infinite;z-index:-1}
+.fab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:30;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;animation:bob 3s ease-in-out infinite}
+.fab:before{content:"";position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,rgba(24,224,106,.4),transparent 65%);z-index:-1}
 .fab.hop{animation:hop .7s ease,bob 3s ease-in-out .7s infinite}
 body.talk .mouth{animation:talk .22s infinite alternate}
 .tipb{position:fixed;right:88px;bottom:calc(118px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(230px,calc(100vw - 112px));background:var(--text);color:var(--bg);border-radius:18px 18px 4px 18px;padding:11px 15px;font-size:13px;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3);opacity:0;transform:scale(.85);transform-origin:right bottom;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1.3);cursor:pointer}
@@ -291,6 +291,7 @@ const st={tab:"mkt",ct:1,hero:0,tf:0,chat:null,busy:false,detail:null,pv:{},upda
 let lastKey="",tipTimer,lastTab="",lastDet=false,inD=false,inS=false;
 const GR=[["#4c6fff","#7a5cff"],["#13c4e0","#3b82f6"],["#f5b301","#ff8a00"],["#9aa5b8","#6b7488"],["#ff7a45","#f0481f"],["#19c37d","#0b9b63"],["#f7931a","#ffb347"]];
 const ICO={
+dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
 bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
 eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 branch:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/>',
@@ -320,7 +321,7 @@ const seg=(attr,labels,on)=>{const pv=st.pv[attr]??on;return `<div class="seg2 i
 const sec=(icon,label,txt,i)=>txt?`<div class="sc glass in" style="--i:${i}"><span class="ico">${ic(icon)}</span><div><b>${label}</b>${esc(txt)}</div></div>`:"";
 function skeleton(err){return err?`<div class="empty">${ic("refresh")}<div>${err}</div><button class="lnk press" data-rf="1" style="border:0;margin:16px auto;padding:13px 26px;display:inline-flex">Try again</button></div>`:`<div class="hd"><div><h1>Market</h1><div class="date">Loading...</div></div></div><div class="sk big"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`}
 function header(title){const d=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});const am=st.updated?Math.round((Date.now()-new Date(st.updated))/60000):0,stale=am>90,u=st.updated?(stale?"Updated "+ago(am):new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"";
-return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live${stale?" stale":""}"><i></i>${u||"..."}</span><button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
+return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live${stale?" stale":""}"><i></i>${u||"..."}</span>${dip&&!isApp()?`<button class="rf press" data-inst="1" aria-label="Install app">${ic("dl")}</button>`:""}<button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
 function dayLabel(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);if(+dd===+t)return "Today";if(+dd===+t-864e5)return "Yesterday";return d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"short"})}
 function newsCard(n,i){const m=age(n),rd=read.has(n.id),sv=!!saved[n.id];
 return `<div class="nc glass press ${n.type}${rd?" rd":""} in" style="--i:${i}" data-news="${n.id}"><button class="bm${sv?" on":""}" data-save="${n.id}" aria-label="Save">${ic("bm")}</button><div class="meta">${m<60?'<span class="new">NEW</span>':!rd?'<i class="ud"></i>':""}<span>${clock(m)}</span><span>\u2022</span><span>${ago(m)}</span></div><h3>${esc(n.t)}</h3><p>${esc(n.s)}</p>${n.mm?`<p class="mm"><b>Market in story:</b> ${esc(n.mm)}</p>`:""}<span class="tag ${n.type}">${n.type==="bull"?"Bullish":"Bearish"}</span> <span class="tag ${n.imp==="High"?"hi":"lo"}">${n.imp} impact</span> <span class="srcl">${esc(n.src)}</span></div>`}
@@ -416,6 +417,7 @@ function toggleSave(id,btn){const x=news.find(n=>n.id===id)||saved[id];if(!x)ret
 document.querySelectorAll(`[data-save="${id}"]`).forEach(b=>b.classList.toggle("on",!!saved[id]));const f=document.querySelector('[data-f="saved"]');if(f)f.textContent="Saved ("+Object.keys(saved).length+")";if(st.flt==="saved"&&st.tab==="news"&&!st.detail)renderList(false)}
 $("#view").addEventListener("click",e=>{
 const sv=e.target.closest("[data-save]");if(sv){e.stopPropagation();toggleSave(sv.dataset.save);return}
+const ins=e.target.closest("[data-inst]");if(ins){doInstall();return}
 const sh=e.target.closest("[data-share]");if(sh){const x=curDetail();const url=x.link||location.href;if(navigator.share)navigator.share({title:x.t,text:x.t,url}).catch(()=>{});else{try{navigator.clipboard.writeText(x.t+"\n"+url);toast("Link copied")}catch(err){toast("Sharing not supported")}}return}
 const t=e.target.closest("[data-tf]");if(t){st.tf=+t.dataset.tf;render();return}
 const w=e.target.closest("[data-a]");if(w){st.hero=+w.dataset.a;st.tf=0;window.scrollTo({top:0,behavior:"smooth"});render();return}
@@ -438,7 +440,7 @@ function settingsHtml(){return `
 <div class="sg"><h4>Notifications</h4>
 <div class="srow glass"><b>New story alerts</b><small>Get a phone alert when new stories arrive, even when the app is closed. On iPhone, first add the app to your Home Screen.</small>${OPT("notif",["Off","All news","High impact"],["off","all","high"])}</div></div>
 <div class="sg"><h4>Install on phone</h4>
-<div class="srow glass"><b>Add to Home Screen</b><small>Open this page in Chrome (Android) or Safari (iPhone) and use the browser menu: Install app / Add to Home Screen. It then opens like a normal app with its own icon.</small>${dip?'<button class="btn" id="inst">Install app</button>':""}</div></div>
+<div class="srow glass"><b>Add to Home Screen</b><small>Open this page in Chrome (Android) or Safari (iPhone) and use the browser menu: Install app / Add to Home Screen. It then opens like a normal app with its own icon.</small>${isApp()?'<div class="hint" style="text-align:left;padding:0">Already installed.</div>':'<button class="btn" id="inst">Install app</button>'}</div></div>
 <div class="sg"><h4>AI assistant</h4>
 <div class="srow glass"><b>Reply language</b><small>Language the AI uses to answer you.</small>${OPT("lang",["Roman Urdu","English"],["ur","en"])}</div>
 <div class="srow glass"><b>Gemini API key</b><small>Status: ${hasKey()?"saved on this device":"not set"}. The key stays in this browser only and is never uploaded.</small><div class="krow"><input id="gkset" type="password" placeholder="${hasKey()?"Paste a new key to replace":"Paste your key (AIza...)"}"><button class="btn" id="gksv">Save</button></div>${hasKey()?'<div style="margin-top:8px"><button class="btn g" id="gkrm">Remove key</button></div>':""}</div>
@@ -452,7 +454,7 @@ $("#set2X").onclick=closeSettings;
 $("#setBody").addEventListener("click",async e=>{
 const b=e.target.closest(".opts button");
 if(b){const k=b.parentElement.dataset.o,raw=b.dataset.v;if(k==="notif")await setNotif(raw);else cfg[k]=(k==="size")?+raw:raw;saveCfg();applyCfg();$("#setBody").innerHTML=settingsHtml();if(k==="size"||k==="theme")render();return}
-if(e.target.id==="inst"&&dip){dip.prompt();dip=null;$("#setBody").innerHTML=settingsHtml();return}
+if(e.target.id==="inst"){doInstall();return}
 if(e.target.id==="gksv"){const v=$("#gkset").value.trim();if(v){try{localStorage.setItem("gk",v);toast("Key saved")}catch(err){toast("Could not save key")}$("#setBody").innerHTML=settingsHtml()}return}
 if(e.target.id==="gkrm"){try{localStorage.removeItem("gk")}catch(err){}toast("Key removed");$("#setBody").innerHTML=settingsHtml();return}
 if(e.target.id==="rsd"){read=new Set();saved={};LS.set("read",[]);LS.set("saved",{});toast("Cleared");render()}});
@@ -475,7 +477,11 @@ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getS
 let pendingOpen=new URLSearchParams(location.search).get("n");
 function openNews(id){st.tab="news";st.detail={k:"n",id};window.scrollTo(0,0);render()}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.n)openNews(e.data.n)});
-let dip=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e});
+let dip=null;const isApp=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(A.length&&!st.detail){st.skip=true;render()}});
+window.addEventListener("appinstalled",()=>{dip=null;toast("App installed")});
+async function doInstall(){if(dip){try{dip.prompt();const r=await dip.userChoice;if(r.outcome==="accepted")toast("Installing...");dip=null}catch(e){}return}
+toast(/iphone|ipad/i.test(navigator.userAgent)?"Share button \u2192 Add to Home Screen":"Chrome menu (\u22EE) \u2192 Install app")}
 /* ---------- AI chat ---------- */
 const APP_HELP="ABOUT THIS APP: Market News has 3 tabs. MARKET: watchlist of assets with price, % change and charts (1W/1M); tap an asset to change the big chart; drag on the chart to see exact values. NEWS: stories from CNBC, Bloomberg, Investing.com and MarketWatch, rewritten in Roman Urdu with a Bullish/Bearish tag, impact, mood and scenario; filters (All, Bullish, Bearish, High impact, Saved), search, bookmark to save a story, share; stories older than 7 days are removed automatically; the Market sentiment bar shows the bullish vs bearish share of the last 24h. DATA: US economic releases (CPI, PPI, jobs report, retail sales, jobless claims, GDP) with latest and previous values and the Fed funds rate, in Today / This week / Next week tabs. SETTINGS (sliders icon): theme, text size, notifications, AI reply language, Gemini key. The draggable robot is this AI assistant. Analyst forecast numbers are not available in the app. Impact, mood and scenario are AI estimates, not advice.";
 function allCtx(){
