@@ -54,7 +54,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"
 .press:active{transform:scale(.975)}
 .rp{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rip .65s ease-out forwards;pointer-events:none;width:120px;height:120px;margin:-60px 0 0 -60px}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
-.hd{display:flex;justify-content:space-between;align-items:flex-end;padding:28px 0 14px}
+.hd{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:space-between;align-items:flex-end;padding:28px 0 14px}.hd>div:first-child{min-width:0}.hr{margin-left:auto;flex-shrink:0}
+@media(max-width:380px){h1{font-size:32px}.live{padding:6px 10px}.rf{width:34px;height:34px}}
 h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-1.2px;background:linear-gradient(100deg,var(--text) 30%,var(--b1) 70%,var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .date{color:var(--muted);font-size:13px;margin-top:2px}
 .hr{display:flex;gap:8px;align-items:center}
@@ -202,9 +203,9 @@ body.talk .mouth{animation:talk .22s infinite alternate}
 .mf a{color:var(--b1);font-weight:800;cursor:pointer;white-space:nowrap}
 .srch{display:flex;align-items:center;gap:10px;padding:0 16px;height:48px;border-radius:16px;margin-bottom:10px;color:var(--muted)}
 .srch input{flex:1;min-width:0;border:0;background:none;color:var(--text);font-size:15px;outline:none}
-.fl{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}
+.fl{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 14px 18px;margin:-6px -14px -8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fl::-webkit-scrollbar{display:none}
 .fc{flex:0 0 auto;border:1px solid var(--stroke);background:var(--glass);color:var(--text);border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s}
-.fc.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(100,95,255,.4)}
+.fc.on{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(100,95,255,.32)}
 .grp span{margin-left:auto;font-weight:700;letter-spacing:0;text-transform:none}
 .nc{padding-right:52px}
 .nc p{font-size:calc(14px*var(--fs,1))}
@@ -249,6 +250,7 @@ body.talk .mouth{animation:talk .22s infinite alternate}
 .acts .bt{margin:0 0 0 auto}.acts{align-items:center;flex-wrap:wrap}
 .fus{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}.fus .chip{font-size:12.5px;padding:7px 13px;animation:pop .3s ease both}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+.obn{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:10px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--stroke);font:600 13px/1.3 inherit;color:var(--tx)}.obn span{flex:1}.obn button{border:0;border-radius:12px;padding:9px 12px;background:linear-gradient(135deg,#4c6fff,#8a5cff);color:#fff;font:700 13px inherit}
 </style>
 </head>
 <body>
@@ -288,7 +290,7 @@ let read=new Set(LS.get("read",[])),saved=LS.get("saved",{});
 let A=[],news=[],cal={today:[],week:[],next:[]},calAll=[];
 const TF=["1W","1M"];
 const st={tab:"mkt",ct:1,hero:0,tf:0,chat:null,busy:false,detail:null,pv:{},updated:null,rate:"",err:null,cv:[],cp:[],flt:"all",q:""};
-let lastKey="",tipTimer,lastTab="",lastDet=false,inD=false,inS=false;
+let lastR=0,lastKey="",tipTimer,lastTab="",lastDet=false,inD=false,inS=false;
 const GR=[["#4c6fff","#7a5cff"],["#13c4e0","#3b82f6"],["#f5b301","#ff8a00"],["#9aa5b8","#6b7488"],["#ff7a45","#f0481f"],["#19c37d","#0b9b63"],["#f7931a","#ffb347"]];
 const ICO={
 dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
@@ -320,7 +322,7 @@ function applyCfg(){const r=document.documentElement;if(cfg.theme==="auto")r.rem
 const seg=(attr,labels,on)=>{const pv=st.pv[attr]??on;return `<div class="seg2 in" style="--n:${labels.length};--i:1"><i class="pl" data-k="${attr}" data-on="${on}" style="transform:translateX(${pv*100}%)"></i>${labels.map((l,i)=>`<button data-${attr}="${i}" class="${i===on?"on":""}">${l}</button>`).join("")}</div>`};
 const sec=(icon,label,txt,i)=>txt?`<div class="sc glass in" style="--i:${i}"><span class="ico">${ic(icon)}</span><div><b>${label}</b>${esc(txt)}</div></div>`:"";
 function skeleton(err){return err?`<div class="empty">${ic("refresh")}<div>${err}</div><button class="lnk press" data-rf="1" style="border:0;margin:16px auto;padding:13px 26px;display:inline-flex">Try again</button></div>`:`<div class="hd"><div><h1>Market</h1><div class="date">Loading...</div></div></div><div class="sk big"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>`}
-function header(title){const d=new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});const am=st.updated?Math.round((Date.now()-new Date(st.updated))/60000):0,stale=am>90,u=st.updated?(stale?"Updated "+ago(am):new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"";
+function header(title){const d=new Date().toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"});const am=st.updated?Math.round((Date.now()-new Date(st.updated))/60000):0,stale=am>90,u=st.updated?(stale?"Updated "+ago(am):new Date(st.updated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})):"";
 return `<div class="hd in"><div><h1>${title}</h1><div class="date">${d}</div></div><div class="hr"><span class="live${stale?" stale":""}"><i></i>${u||"..."}</span>${dip&&!isApp()?`<button class="rf press" data-inst="1" aria-label="Install app">${ic("dl")}</button>`:""}<button class="rf press" data-rf="1" aria-label="Refresh">${ic("refresh")}</button><button class="rf press" data-set="1" aria-label="Settings">${ic("sliders")}</button></div></div>`}
 function dayLabel(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);if(+dd===+t)return "Today";if(+dd===+t-864e5)return "Yesterday";return d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"short"})}
 function newsCard(n,i){const m=age(n),rd=read.has(n.id),sv=!!saved[n.id];
@@ -341,7 +343,7 @@ box.innerHTML=h}
 function render(){
 const v=$("#view");
 const key=[st.tab,st.ct,st.hero,st.tf,st.detail?JSON.stringify(st.detail):""].join("|");
-const changed=key!==lastKey&&!st.skip;st.skip=false;const sameView=lastTab===st.tab&&!!st.detail===lastDet;st.page=!sameView;v.classList.toggle("noanim",!changed);v.classList.toggle("soft",changed&&sameView&&!st.detail);lastKey=key;lastTab=st.tab;lastDet=!!st.detail;
+lastR=Date.now();const changed=key!==lastKey&&!st.skip;st.skip=false;const sameView=lastTab===st.tab&&!!st.detail===lastDet;st.page=!sameView;v.classList.toggle("noanim",!changed);v.classList.toggle("soft",changed&&sameView&&!st.detail);lastKey=key;lastTab=st.tab;lastDet=!!st.detail;
 if(st.detail&&!inD){history.pushState({v:"d"},"");inD=true}
 if(!A.length){v.innerHTML=skeleton(st.err);return}
 if(st.detail){renderDetail();after(changed);return}
@@ -423,7 +425,7 @@ const t=e.target.closest("[data-tf]");if(t){st.tf=+t.dataset.tf;render();return}
 const w=e.target.closest("[data-a]");if(w){st.hero=+w.dataset.a;st.tf=0;window.scrollTo({top:0,behavior:"smooth"});render();return}
 const c=e.target.closest("[data-ct]");if(c){st.ct=+c.dataset.ct;render();return}
 const bk=e.target.closest("[data-back]");if(bk){if(inD)history.back();else closeDetail();return}
-const rf=e.target.closest("[data-rf]");if(rf){rf.classList.add("spin");load().then(()=>{rf.classList&&rf.classList.remove("spin");toast("Updated")});return}
+const rf=e.target.closest("[data-rf]");if(rf){rf.classList.add("spin");load(true).then(()=>{rf.classList&&rf.classList.remove("spin")});return}
 const st2=e.target.closest("[data-set]");if(st2){openSettings();return}
 const ra=e.target.closest("[data-readall]");if(ra){news.forEach(n=>read.add(n.id));LS.set("read",[...read].slice(-600));render();toast("All marked as read");return}
 const f=e.target.closest("[data-f]");if(f){st.flt=f.dataset.f;document.querySelectorAll(".fc").forEach(b=>b.classList.toggle("on",b===f));renderList(true);return}
@@ -466,12 +468,12 @@ const body={fields:{endpoint:{stringValue:j.endpoint},p256dh:{stringValue:j.keys
 const r=await fetch(FSB+"/subs/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("save failed ("+r.status+")")}
 async function setNotif(v){
 if(v==="off"){try{const reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}cfg.notif="off";return}
-if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("Alerts are not supported here. On iPhone, add the app to your Home Screen first.");cfg.notif="off";return}
+if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){if(wrongBrowser()){toast("Ye browser alerts support nahi karta. Chrome mein khol raha hoon...");setTimeout(()=>location.href=chromeUrl(),1300)}else toast("Alerts are not supported here. On iPhone, add the app to your Home Screen first.");cfg.notif="off";return}
 try{const p=Notification.permission==="granted"?"granted":await Notification.requestPermission();
 if(p!=="granted"){toast("Notifications are blocked in browser settings");cfg.notif="off";return}
-const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("sw")),8000))]);let sub=await reg.pushManager.getSubscription();
 if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
-await saveSub(sub,v);cfg.notif=v;toast("Alerts are on")}catch(e){cfg.notif="off";toast("Could not enable alerts: "+(e.message||e))}}
+await saveSub(sub,v);cfg.notif=v;toast("Alerts are on")}catch(e){cfg.notif="off";const m=String(e&&e.message||e);toast(m==="sw"?L("App is still starting. Wait a few seconds and try again.","App abhi start ho rahi hai. Kuch second baad dobara try karo."):/push service|registration failed|AbortError|NotAllowed/i.test(m)?L("This phone's push service is unavailable. Use Chrome with Google Play services and internet on.","Is phone par push service nahi chal rahi. Chrome use karo, Google Play services aur internet on rakho."):/save failed/.test(m)?L("Couldn't save alert settings. Check internet and retry.","Alert settings save nahi hui. Internet check karke dobara try karo."):L("Could not enable alerts: ","Alerts on nahi hue: ")+m)}}
 async function syncSub(){if(cfg.notif==="off"||!("serviceWorker" in navigator)||!("PushManager" in window)||Notification.permission!=="granted")return;
 try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await saveSub(sub,cfg.notif)}catch(e){}}
 let pendingOpen=new URLSearchParams(location.search).get("n");
@@ -480,7 +482,12 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 let dip=null;const isApp=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;if(A.length&&!st.detail){st.skip=true;render()}});
 window.addEventListener("appinstalled",()=>{dip=null;toast("App installed")});
-async function doInstall(){if(dip){try{dip.prompt();const r=await dip.userChoice;if(r.outcome==="accepted")toast("Installing...");dip=null}catch(e){}return}
+const UA=navigator.userAgent,isAnd=/Android/.test(UA);
+const isChrome=/Chrome\/\d/.test(UA)&&!/(SamsungBrowser|MiuiBrowser|UCBrowser|OPR\/|Opera|EdgA|Edg\/|HeyTap|Vivo|OPiBrowser|DuckDuckGo|Firefox|FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\))/.test(UA);
+const wrongBrowser=()=>isAnd&&!isChrome&&!isApp();
+const chromeUrl=()=>"intent://"+location.href.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end";
+if(wrongBrowser()){const b=document.createElement("div");b.className="obn";b.innerHTML='<span>Install aur alerts ke liye Google Chrome mein kholo</span><button>Open Chrome</button>';b.querySelector("button").onclick=()=>{location.href=chromeUrl()};$("#view").parentNode.insertBefore(b,$("#view"))}
+async function doInstall(){if(wrongBrowser()){location.href=chromeUrl();return}if(dip){try{dip.prompt();const r=await dip.userChoice;if(r.outcome==="accepted")toast("Installing...");dip=null}catch(e){}return}
 toast(/iphone|ipad/i.test(navigator.userAgent)?"Share button \u2192 Add to Home Screen":"Chrome menu (\u22EE) \u2192 Install app")}
 /* ---------- AI chat ---------- */
 const APP_HELP="ABOUT THIS APP: Market News has 3 tabs. MARKET: watchlist of assets with price, % change and charts (1W/1M); tap an asset to change the big chart; drag on the chart to see exact values. NEWS: stories from CNBC, Bloomberg, Investing.com and MarketWatch, rewritten in Roman Urdu with a Bullish/Bearish tag, impact, mood and scenario; filters (All, Bullish, Bearish, High impact, Saved), search, bookmark to save a story, share; stories older than 7 days are removed automatically; the Market sentiment bar shows the bullish vs bearish share of the last 24h. DATA: US economic releases (CPI, PPI, jobs report, retail sales, jobless claims, GDP) with latest and previous values and the Fed funds rate, in Today / This week / Next week tabs. SETTINGS (sliders icon): theme, text size, notifications, AI reply language, Gemini key. The draggable robot is this AI assistant. Analyst forecast numbers are not available in the app. Impact, mood and scenario are AI estimates, not advice.";
@@ -601,12 +608,13 @@ const m=(e.past||[]).concat(e.events||[]).map(mp).sort((a,b)=>a.d-b.d);
 calAll=m;cal={today:m.filter(x=>+x.d===+td),week:m.filter(x=>+x.d>=mon&&+x.d<mon+7*D),next:m.filter(x=>+x.d>=mon+7*D&&+x.d<mon+14*D)}}
 const mapNews=n=>({id:n.id,ts:n.ts,t:n.title,orig:n.orig||"",m:Math.max(0,Math.round((Date.now()-new Date(n.ts))/60000)),imp:n.importance>=3?"High":n.importance===2?"Medium":"Low",type:n.sentiment==="bear"?"bear":"bull",s:n.summary,long:n.detail,mm:n.market_move||"",impact:n.impact,mood:n.mood,focus:n.focus,sc:n.scenario,src:(n.sources||[]).join(", "),link:n.link||""});
 function ingest(d){A=d.prices||[];news=(d.news||[]).map(mapNews).filter(n=>n.m<7*1440).sort((a,b)=>a.m-b.m);st.updated=d.updatedAt;buildCal(d.econ||{});st.rate=(d.econ&&d.econ.rate)||""}
-async function load(){try{const r=await fetch(FS);if(!r.ok)throw new Error(r.status);const j=await r.json(),d={};for(const k in j.fields)d[k]=fv(j.fields[k]);
-if(A.length&&d.updatedAt===st.updated&&!st.err){return}
+async function load(manual){try{const r=await fetch(FS);if(!r.ok)throw new Error(r.status);const j=await r.json(),d={};for(const k in j.fields)d[k]=fv(j.fields[k]);
+if(A.length&&d.updatedAt===st.updated&&!st.err){if(pendingOpen&&news.find(n=>n.id===pendingOpen)){const id=pendingOpen;pendingOpen=null;try{history.replaceState(null,"",location.pathname)}catch(e){}openNews(id);return}
+if(manual)toast(L("Already up to date","Data pehle se naya hai"));if(Date.now()-lastR>60000&&!(document.activeElement&&document.activeElement.id==="sq")&&!$("#sheet").classList.contains("open")&&!$("#sheet2").classList.contains("open")){st.skip=true;render()}return}
 const prev=new Set(news.map(n=>n.id));ingest(d);LS.set("cache",d);st.err=null;
 if(prev.size){const fresh=news.filter(n=>!prev.has(n.id));if(fresh.length)toast(fresh.length+" new "+(fresh.length===1?"story":"stories"))}
 if(pendingOpen&&news.find(n=>n.id===pendingOpen)){const id=pendingOpen;pendingOpen=null;try{history.replaceState(null,"",location.pathname)}catch(e){}openNews(id);return}
-}catch(e){if(!A.length)st.err="Couldn't load data. Check your internet connection."}
+if(manual&&!(prev.size&&news.some(n=>!prev.has(n.id))))toast(L("Updated","Update ho gaya"))}catch(e){if(!A.length)st.err="Couldn't load data. Check your internet connection.";else if(manual)toast(L("Couldn't refresh. Check internet.","Refresh nahi hua. Internet check karo."))}
 if(document.activeElement&&document.activeElement.id==="sq"&&A.length)return;
 render()}
 setInterval(()=>{if(!document.hidden)load()},300000);
